@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de merma · Tottus Los Carrera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #06703b; --verde-osc: #04532c; --verde-cl: #e4f3e8; --lima: #66ad23; --amarillo: #e2e040;
+    --fondo: #f2f6f1; --tinta: #14231a; --suave: #587064; --linea: #d4e0d7; --blanco: #fff;
+    --rojo: #c62f2f; --rojo-cl: #fbe9e9; --ambar: #8a5a00; --ambar-cl: #fff3d6; --foco: #f2b705;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; display: flex; flex-direction: column; background: var(--fondo); color: var(--tinta);
+         font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Barra ---------- */
+  .barra { display: flex; align-items: center; gap: 18px; padding: 10px 28px; background: var(--verde); color: var(--blanco);
+           position: sticky; top: 0; z-index: 30; border-bottom: 3px solid var(--lima); }
+  .logo { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; }
+  .sub { font-size: 0.78rem; opacity: .9; margin-left: 8px; }
+  .marca { display: flex; align-items: center; color: inherit; text-decoration: none; }
+  .logo-img { display: none; height: 38px; width: auto; background: var(--blanco); padding: 5px 12px; border-radius: 10px; }
+  .con-logo .logo-img { display: block; } .con-logo .logo { display: none; } .con-logo .sub { margin-left: 12px; }
+  .nav { display: flex; gap: 4px; margin-left: 12px; flex: 1; }
+  .nav button, .nav .menu > button { background: transparent; border: 0; color: var(--blanco); padding: 8px 14px; border-radius: 999px; font-size: .9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .nav button:hover { background: rgba(255,255,255,.15); }
+  .nav [aria-current="page"] { background: var(--blanco); color: var(--verde-osc); font-weight: 600; }
+  .menu { position: relative; }
+  .lista { position: absolute; left: 0; top: calc(100% + 8px); width: 340px; max-width: calc(100vw - 32px); margin: 0; padding: 6px; list-style: none;
+           background: var(--blanco); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 12px 28px rgba(5,60,28,.2); }
+  .lista button { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; }
+  .lista button:hover, .lista button:focus-visible { background: var(--verde-cl); }
+  .ins { flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--verde); color: var(--blanco); font-size: .78rem; font-weight: 600; }
+  .t { display: block; font-size: .88rem; font-weight: 600; } .d { display: block; font-size: .76rem; color: var(--suave); }
+  .usuario { display: flex; align-items: center; gap: 10px; font-size: .82rem; }
+  .usuario .chip { background: rgba(255,255,255,.18); padding: 5px 12px; border-radius: 999px; }
+  .btn-claro { background: var(--blanco); color: var(--verde-osc); border: 0; padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: .85rem; }
+
+  /* ---------- Contenido ---------- */
+  main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px; }
+  .hero { background: linear-gradient(120deg, var(--verde-osc), var(--verde)); color: var(--blanco); border-radius: 16px; padding: 34px 36px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: var(--lima); opacity: .18; }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 600; letter-spacing: -0.01em; max-width: 24ch; }
+  .hero p { margin: 0 0 20px; max-width: 62ch; opacity: .93; line-height: 1.6; font-size: .95rem; }
+  .btn { display: inline-block; border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 600; font-size: .9rem; background: var(--amarillo); color: var(--verde-osc); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.sec { background: transparent; color: var(--verde-osc); border: 1px solid var(--verde); }
+  .btn.sec:hover { background: var(--verde-cl); }
+  .btn.peligro { background: var(--rojo); color: var(--blanco); }
+  h2.seccion { margin: 34px 0 14px; font-size: 1.1rem; font-weight: 600; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px; padding: 18px; }
+  .card.link { text-align: left; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+  .card.link:hover { box-shadow: 0 8px 22px rgba(5,60,28,.12); transform: translateY(-2px); }
+  .card .ins { margin-bottom: 12px; width: 40px; height: 40px; }
+  .card h3 { margin: 0 0 4px; font-size: .98rem; } .card p { margin: 0; font-size: .84rem; color: var(--suave); line-height: 1.55; }
+  .pasos { counter-reset: p; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding: 0; list-style: none; margin: 0; }
+  .pasos li { counter-increment: p; background: var(--blanco); border: 1px solid var(--linea); border-left: 5px solid var(--lima); border-radius: 12px; padding: 16px 18px; font-size: .86rem; line-height: 1.55; color: var(--suave); }
+  .pasos li::before { content: "Paso " counter(p); display: block; font-weight: 600; color: var(--verde-osc); margin-bottom: 2px; }
+
+  /* Reportes */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--linea); background: var(--blanco); border-radius: 999px; padding: 7px 16px; font-size: .86rem; font-weight: 500; color: var(--tinta); }
+  .tabs button[aria-selected="true"] { background: var(--verde); border-color: var(--verde); color: var(--blanco); }
+  .visor { display: flex; flex-direction: column; min-height: 600px; padding: 0; overflow: hidden; }
+  .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 18px; border-bottom: 1px solid var(--linea); }
+  .cab h3 { margin: 0; font-size: 1rem; } .cab p { margin: 0; font-size: .8rem; color: var(--suave); }
+  .marco { position: relative; flex: 1; min-height: 520px; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .aviso { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; line-height: 1.7; color: var(--suave); font-size: .9rem; }
+  code { background: var(--verde-cl); color: var(--verde-osc); padding: 2px 6px; border-radius: 4px; font-size: .85em; }
+
+  /* Accesos */
+  .kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 16px; }
+  .kpi b { display: block; font-size: 1.7rem; font-weight: 700; color: var(--verde-osc); line-height: 1.1; } .kpi span { font-size: .8rem; color: var(--suave); }
+  .kpi.rev b { color: var(--rojo); }
+  .herr { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .herr input, .herr select, dialog input, dialog select, dialog textarea { border: 1px solid var(--linea); border-radius: 8px; padding: 9px 12px; background: var(--blanco); color: var(--tinta); font-size: .88rem; }
+  .herr input { flex: 1; min-width: 200px; }
+  .tabla-w { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 720px; }
+  th { text-align: left; font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); padding: 10px 12px; border-bottom: 2px solid var(--linea); }
+  td { padding: 12px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+  tr.off td { background: #fafafa; color: #7b8a81; }
+  .nombre b { display: block; font-weight: 600; } .nombre small { color: var(--suave); }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; }
+  .b-act { background: var(--verde-cl); color: var(--verde-osc); } .b-rev { background: var(--rojo-cl); color: var(--rojo); }
+  .b-rol { background: var(--ambar-cl); color: var(--ambar); }
+  td .btn { padding: 6px 14px; font-size: .8rem; }
+  .nota { background: var(--ambar-cl); color: var(--ambar); border-radius: 10px; padding: 12px 16px; font-size: .82rem; line-height: 1.55; margin-bottom: 16px; }
+  .demo { background: var(--verde-cl); color: var(--verde-osc); }
+  .registro { list-style: none; padding: 0; margin: 0; font-size: .84rem; } .registro li { padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--suave); } .registro li:last-child { border: 0; }
+  .vacio { text-align: center; padding: 40px 16px; color: var(--suave); }
+
+  dialog { border: 0; border-radius: 16px; padding: 24px; width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(5,40,20,.5); }
+  dialog h3 { margin: 0 0 6px; } dialog p { margin: 0 0 14px; font-size: .86rem; color: var(--suave); line-height: 1.55; }
+  dialog label { display: block; font-size: .8rem; font-weight: 500; margin: 12px 0 4px; }
+  dialog input, dialog select, dialog textarea { width: 100%; }
+  .fila-b { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  footer { padding: 6px 28px 22px; text-align: center; font-size: .78rem; color: var(--suave); }
+
+  @media (max-width: 760px) {
+    .barra { flex-wrap: wrap; padding: 10px 16px; gap: 8px; } .sub { display: none; }
+    .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; } .lista { position: fixed; left: 16px; right: 16px; top: 112px; width: auto; }
+    main { padding: 18px 16px; } .hero { padding: 26px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="Ir al inicio"><img class="logo-img" src="logo.png" alt="Tottus" onload="this.parentNode.classList.add('con-logo')" onerror="this.remove()"><span class="logo">Tottus</span><span class="sub">Los Carrera · Copiapó</span></a>
+  <nav class="nav" aria-label="Principal">
+    <button type="button" data-vista="inicio">Inicio</button>
+    <div class="menu">
+      <button type="button" id="btn-menu" data-vista="reportes" aria-haspopup="true" aria-expanded="false" aria-controls="lista">
+        Reportes
+        <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lista" id="lista" role="menu" hidden></ul>
+    </div>
+    <button type="button" data-vista="accesos">Gestión de accesos</button>
+  </nav>
+  <div class="usuario">
+    <span class="chip" id="chip" hidden></span>
+    <button type="button" class="btn-claro" id="btn-sesion">Ingresar</button>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section id="v-inicio" hidden>
+    <div class="hero">
+      <h1>Menos merma, mejores decisiones en perecibles</h1>
+      <p>Portal de reportes de la tienda Los Carrera. Aquí la jefatura de departamento y la gerencia consultan el estado de la merma, el stock y las ventas, y el administrador gestiona quién tiene acceso.</p>
+      <button type="button" class="btn" data-ir="reportes/1">Ver reportes</button>
+    </div>
+    <h2 class="seccion">Reportes disponibles</h2>
+    <div class="grid" id="tarjetas"></div>
+    <h2 class="seccion">Cómo llega la información</h2>
+    <ol class="pasos">
+      <li>Las ventas, el inventario y la merma de la tienda se cargan en la base de datos.</li>
+      <li>Se calculan los indicadores de riesgo de merma por producto.</li>
+      <li>Los reportes de Power BI se actualizan y se muestran en este portal.</li>
+    </ol>
+  </section>
+
+  <!-- REPORTES -->
+  <section id="v-reportes" hidden>
+    <div id="rep-bloqueo" class="card vacio" hidden>
+      <p><b>Inicia sesión para ver los reportes.</b></p>
+      <p>Solo los usuarios autenticados pueden acceder a los reportes.</p>
+      <button type="button" class="btn" id="rep-login">Ingresar</button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Reportes"></div>
+    <div class="card visor">
+      <div class="cab">
+        <div><h3 id="titulo">Reporte</h3><p id="desc"></p></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a id="abrir" href="https://app.powerbi.com/home" target="_blank" rel="noopener" style="font-size:.82rem;color:var(--verde-osc);font-weight:500">Abrir en Power BI</a>
+          <button type="button" class="btn sec" id="pantalla" style="padding:6px 14px;font-size:.82rem">Pantalla completa</button>
+        </div>
+      </div>
+      <div class="marco" id="contenedor">
+        <iframe id="reporte" title="Reporte de Power BI" allowfullscreen="true" hidden></iframe>
+        <div class="aviso" id="aviso"><p>Falta pegar el enlace del reporte.<br>Completa <code>URL_REPORTE</code> en la sección CONFIGURACIÓN de <code>index.html</code>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCESOS -->
+  <section id="v-accesos" hidden>
+    <div id="acc-bloqueo" class="card vacio" hidden></div>
+    <div id="acc-panel" hidden>
+      <h2 class="seccion" style="margin-top:0">Gestión de accesos del personal</h2>
+      <div class="nota demo" id="nota-demo" hidden><b>Modo demostración.</b> Los usuarios son de ejemplo y los cambios no se guardan. Para usarlo de verdad, completa <code>API_URL</code> con la dirección de tu API en Render.</div>
+      <div class="nota">Al revocar un acceso se bloquea el ingreso a este portal y a la app. El acceso al reporte en Power BI es aparte: quita también a la persona del área de trabajo o del uso compartido del informe.</div>
+      <div class="kpis">
+        <div class="card kpi"><b id="k-tot">0</b><span>Personas registradas</span></div>
+        <div class="card kpi"><b id="k-act">0</b><span>Con acceso activo</span></div>
+        <div class="card kpi rev"><b id="k-rev">0</b><span>Acceso revocado</span></div>
+      </div>
+      <div class="card">
+        <div class="herr">
+          <input type="search" id="busca" placeholder="Buscar por nombre, correo o cargo" aria-label="Buscar personal">
+          <select id="filtro" aria-label="Filtrar por estado"><option value="todos">Todos</option><option value="activos">Con acceso</option><option value="revocados">Revocados</option></select>
+        </div>
+        <div class="tabla-w">
+          <table>
+            <thead><tr><th>Persona</th><th>Rol</th><th>Último ingreso</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+      </div>
+      <h2 class="seccion">Registro de cambios</h2>
+      <div class="card"><ul class="registro" id="registro"><li>Sin cambios en esta sesión.</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>Si un reporte pide iniciar sesión, usa tu cuenta Microsoft de la organización.</footer>
+
+<!-- Diálogos -->
+<dialog id="dlg-rev">
+  <form method="dialog" id="f-rev">
+    <h3 id="r-titulo">Revocar acceso</h3>
+    <p id="r-texto"></p>
+    <div id="r-motivo-w"><label for="r-motivo">Motivo</label>
+      <select id="r-motivo"><option>Desvinculación</option><option>Renuncia</option><option>Cambio de cargo</option><option>Otro</option></select></div>
+    <div class="fila-b"><button type="button" class="btn sec" id="r-cancel">Cancelar</button><button type="submit" class="btn peligro" id="r-ok">Confirmar</button></div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+  /* ===== CONFIGURACIÓN =====
+     URL_REPORTE: enlace de Archivo > Insertar informe > Sitio web o portal.
+     REPORTES.pagina: tramo ReportSection... de cada página del informe.
+     API_URL: está en config.js (compartido con login.html). Si queda vacía,
+     la gestión de accesos funciona en modo demostración con datos de ejemplo.
+     La API debe ofrecer (ver notas del chat):
+       POST  /auth/login               -> { access_token, usuario: { nombre, rol } }
+       GET   /usuarios                 -> [ { id, nombre, correo, cargo, rol, activo, ultimo_acceso } ]
+       PATCH /usuarios/{id}/acceso     -> body { activo, motivo }  (solo rol "administrador") */
+  const URL_REPORTE = "https://app.powerbi.com/reportEmbed?reportId=f0cfb75c-9f48-4f1f-b60e-90999b015f6d&autoAuth=true&ctid=38a1e0a1-b6b1-42e9-b3a9-597626670b17";
+  const REPORTES = [
+    { codigo: "R1", nombre: "Dashboard general",   desc: "Resumen de merma, stock y ventas",        pagina: "" },
+    { codigo: "R2", nombre: "Productos en riesgo", desc: "Productos con mayor riesgo de merma",     pagina: "" },
+    { codigo: "R3", nombre: "Histórico de merma",  desc: "Evolución mensual y motivos de merma",    pagina: "" },
+    { codigo: "R4", nombre: "Rotación y stock",    desc: "Rotación y stock por categoría",          pagina: "" }
+  ];
+  /* ========================== */
+
+  const DEMO = [
+    { id: 1, nombre: "Camila Rojas",    correo: "c.rojas@ejemplo.cl",    cargo: "Gerente de tienda",       rol: "administrador",  activo: true,  ultimo_acceso: "Hoy 08:12" },
+    { id: 2, nombre: "Diego Fuentes",   correo: "d.fuentes@ejemplo.cl",  cargo: "Jefe de frutas y verduras", rol: "jefatura", activo: true,  ultimo_acceso: "Ayer 17:40" },
+    { id: 3, nombre: "Marcela Pizarro", correo: "m.pizarro@ejemplo.cl",  cargo: "Jefa de lácteos",         rol: "jefatura", activo: true,  ultimo_acceso: "Hace 3 días" },
+    { id: 4, nombre: "Tomás Araya",     correo: "t.araya@ejemplo.cl",    cargo: "Encargado de bodega",     rol: "operativo", activo: true,  ultimo_acceso: "Hoy 07:55" },
+    { id: 5, nombre: "Javiera Soto",    correo: "j.soto@ejemplo.cl",     cargo: "Reponedora de perecibles", rol: "operativo", activo: false, ultimo_acceso: "Hace 2 semanas" }
+  ];
+  const ROLES = { administrador: "Administrador", jefatura: "Jefatura", operativo: "Operativo" };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let sesion = null, token = "", usuarios = [], registro = [], repActual = 0, vista = "inicio";
+
+  /* ---------- Navegación ---------- */
+  function ir(v, n) { location.hash = v === "reportes" ? "reportes/" + ((n || repActual + 1)) : v; }
+  function ruta() {
+    const [v, n] = location.hash.slice(1).split("/");
+    vista = ["inicio", "reportes", "accesos"].includes(v) ? v : "inicio";
+    if (vista === "reportes") repActual = Math.max(0, Math.min(REPORTES.length - 1, (parseInt(n, 10) || 1) - 1));
+    ["inicio", "reportes", "accesos"].forEach(x => $("v-" + x).hidden = x !== vista);
+    document.querySelectorAll(".nav [data-vista]").forEach(b =>
+      b.dataset.vista === vista ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    if (vista === "reportes") pintarReporte();
+    if (vista === "accesos") pintarAccesos();
+    menu(false); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("[data-vista]").forEach(b => { if (b.id !== "btn-menu") b.addEventListener("click", () => ir(b.dataset.vista)); });
+  document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => { const [v, n] = b.dataset.ir.split("/"); ir(v, n); }));
+  window.addEventListener("hashchange", ruta);
+
+  /* ---------- Menú desplegable ---------- */
+  const lista = $("lista"), btnMenu = $("btn-menu");
+  function menu(abrir) { lista.hidden = !abrir; btnMenu.setAttribute("aria-expanded", String(abrir)); }
+  REPORTES.forEach((r, i) => {
+    const li = document.createElement("li"); li.setAttribute("role", "none");
+    li.innerHTML = '<button type="button" role="menuitem"><span class="ins">' + r.codigo + '</span><span><span class="t">' + esc(r.nombre) + '</span><span class="d">' + esc(r.desc) + '</span></span></button>';
+    li.firstChild.addEventListener("click", () => ir("reportes", i + 1));
+    lista.appendChild(li);
+  });
+  btnMenu.addEventListener("click", () => { const a = lista.hidden; menu(a); if (a) lista.querySelector("button").focus(); });
+  document.addEventListener("click", e => { if (!e.target.closest(".menu")) menu(false); });
+  document.addEventListener("keydown", e => {
+    if (lista.hidden) return;
+    const it = [...lista.querySelectorAll("button")], k = it.indexOf(document.activeElement);
+    if (e.key === "Escape") { menu(false); btnMenu.focus(); }
+    if (e.key === "ArrowDown") { e.preventDefault(); it[(k + 1) % it.length].focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); it[(k - 1 + it.length) % it.length].focus(); }
+  });
+
+  /* ---------- Inicio y reportes ---------- */
+  REPORTES.forEach((r, i) => {
+    const c = document.createElement("button"); c.type = "button"; c.className = "card link";
+    c.innerHTML = '<div class="ins">' + r.codigo + '</div><h3>' + esc(r.nombre) + '</h3><p>' + esc(r.desc) + '</p>';
+    c.addEventListener("click", () => ir("reportes", i + 1)); $("tarjetas").appendChild(c);
+    const t = document.createElement("button"); t.type = "button"; t.role = "tab"; t.textContent = r.codigo + " · " + r.nombre;
+    t.addEventListener("click", () => ir("reportes", i + 1)); $("tabs").appendChild(t);
+  });
+  function pintarReporte() {
+    const ok = !!sesion;
+    $("rep-bloqueo").hidden = ok; $("tabs").hidden = !ok; document.querySelector("#v-reportes .visor").hidden = !ok;
+    if (!ok) { $("reporte").removeAttribute("src"); return; }
+    const r = REPORTES[repActual];
+    $("titulo").textContent = r.codigo + " · " + r.nombre; $("desc").textContent = r.desc;
+    $("tabs").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-selected", String(k === repActual)));
+    const url = URL_REPORTE ? (r.pagina ? URL_REPORTE + "&pageName=" + encodeURIComponent(r.pagina) : URL_REPORTE) : "";
+    $("aviso").hidden = !!url; $("reporte").hidden = !url;
+    if (url && $("reporte").getAttribute("src") !== url) $("reporte").src = url;
+  }
+  $("pantalla").addEventListener("click", () => { const e = $("contenedor"); if (e.requestFullscreen) e.requestFullscreen(); });
+
+  /* ---------- Sesión (el inicio de sesión está en login.html) ---------- */
+  const KEY = "tottus_sesion";
+  function salir() { try { sessionStorage.removeItem(KEY); } catch (e) {} location.replace("login.html"); }
+  async function api(ruta, op) {
+    const r = await fetch(API_URL + ruta, Object.assign({}, op, { headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}) }));
+    if (r.status === 401) salir();
+    if (!r.ok) throw new Error(r.status); return r.json();
+  }
+  function pintarSesion() {
+    $("chip").hidden = !sesion; $("btn-sesion").textContent = "Salir";
+    if (sesion) $("chip").textContent = sesion.nombre + " · " + (ROLES[sesion.rol] || sesion.rol);
+  }
+  $("btn-sesion").addEventListener("click", salir);
+
+  /* ---------- Gestión de accesos ---------- */
+  async function pintarAccesos() {
+    const bloq = $("acc-bloqueo"), panel = $("acc-panel");
+    panel.hidden = true; bloq.hidden = false;
+    if (!sesion) { bloq.innerHTML = "<p><b>Esta sección es solo para el administrador.</b></p><p>Ingresa con tu cuenta para continuar.</p>"; return; }
+    if (sesion.rol !== "administrador") { bloq.innerHTML = "<p><b>No tienes permiso para ver esta sección.</b></p><p>Solo el administrador puede administrar accesos.</p>"; return; }
+    if (!usuarios.length) {
+      try { usuarios = API_URL ? await api("/usuarios") : DEMO.map(u => Object.assign({}, u)); }
+      catch (e) { bloq.innerHTML = "<p>No se pudo cargar la lista de personal. Intenta de nuevo más tarde.</p>"; return; }
+    }
+    bloq.hidden = true; panel.hidden = false; $("nota-demo").hidden = !!API_URL; filas();
+  }
+  function filas() {
+    const q = $("busca").value.trim().toLowerCase(), f = $("filtro").value;
+    const vis = usuarios.filter(u => (f === "todos" || (f === "activos") === u.activo) &&
+      (u.nombre + " " + u.correo + " " + u.cargo).toLowerCase().includes(q));
+    $("k-tot").textContent = usuarios.length;
+    $("k-act").textContent = usuarios.filter(u => u.activo).length;
+    $("k-rev").textContent = usuarios.filter(u => !u.activo).length;
+    $("filas").innerHTML = vis.length ? vis.map(u =>
+      '<tr class="' + (u.activo ? "" : "off") + '"><td class="nombre"><b>' + esc(u.nombre) + '</b><small>' + esc(u.cargo) + ' · ' + esc(u.correo) + '</small></td>' +
+      '<td><span class="badge b-rol">' + esc(ROLES[u.rol] || u.rol) + '</span></td><td>' + esc(u.ultimo_acceso || "—") + '</td>' +
+      '<td><span class="badge ' + (u.activo ? "b-act" : "b-rev") + '">' + (u.activo ? "Con acceso" : "Revocado") + '</span></td>' +
+      '<td style="text-align:right">' + (u.rol === "administrador" ? "" :
+        '<button type="button" class="btn ' + (u.activo ? "peligro" : "sec") + '" data-id="' + esc(u.id) + '">' + (u.activo ? "Revocar acceso" : "Restaurar acceso") + '</button>') + '</td></tr>'
+    ).join("") : '<tr><td colspan="5" class="vacio">No hay personas que coincidan.</td></tr>';
+  }
+  ["busca", "filtro"].forEach(id => $(id).addEventListener("input", filas));
+
+  let objetivo = null;
+  $("filas").addEventListener("click", e => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    objetivo = usuarios.find(u => String(u.id) === b.dataset.id); if (!objetivo) return;
+    const revocar = objetivo.activo;
+    $("r-titulo").textContent = revocar ? "Revocar acceso" : "Restaurar acceso";
+    $("r-texto").textContent = revocar
+      ? objetivo.nombre + " dejará de poder ingresar al portal y a la app. Puedes restaurar el acceso más adelante."
+      : objetivo.nombre + " volverá a poder ingresar al portal y a la app.";
+    $("r-motivo-w").hidden = !revocar; $("r-ok").textContent = revocar ? "Revocar acceso" : "Restaurar acceso";
+    $("r-ok").className = "btn " + (revocar ? "peligro" : ""); $("dlg-rev").showModal();
+  });
+  $("r-cancel").addEventListener("click", () => $("dlg-rev").close());
+  $("f-rev").addEventListener("submit", async e => {
+    e.preventDefault(); const u = objetivo, activo = !u.activo, motivo = activo ? "" : $("r-motivo").value;
+    try {
+      if (API_URL) await api("/usuarios/" + encodeURIComponent(u.id) + "/acceso", { method: "PATCH", body: JSON.stringify({ activo, motivo }) });
+      u.activo = activo;
+      const h = new Date().toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" });
+      registro.unshift(h + " · " + sesion.nombre + (activo ? " restauró el acceso de " : " revocó el acceso de ") + u.nombre + (motivo ? " (" + motivo + ")" : ""));
+      $("registro").innerHTML = registro.map(x => "<li>" + esc(x) + "</li>").join(""); filas(); $("dlg-rev").close();
+    } catch (err) { $("r-texto").textContent = "No se pudo guardar el cambio. Intenta de nuevo."; }
+  });
+
+  try { const g = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (g && g.usuario) { sesion = g.usuario; token = g.token || ""; } } catch (e) {}
+  if (!sesion) { location.replace("login.html"); } else { pintarSesion(); ruta(); }
+</script>
+</body>
+</html>
