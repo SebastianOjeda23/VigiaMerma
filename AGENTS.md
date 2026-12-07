@@ -242,3 +242,10 @@ Al finalizar cada tarea:
 - Informar errores, limitaciones y pendientes.
 - Diferenciar resultados comprobados de resultados esperados.
 - Esperar autorización antes de continuar con la siguiente fase.
+
+Al finalizar cada fase de desarrollo:
+
+- Actualizar `docs/registro-desarrollo.md` con las actividades, los archivos modificados, las funcionalidades, las verificaciones y los pendientes.
+- Actualizar `docs/decisiones-tecnicas.md` con el contexto, la justificación, los beneficios y las limitaciones de las decisiones adoptadas.
+- Registrar en `docs/pruebas/` las pruebas de la fase con identificadores, herramientas y versiones disponibles, procedimiento, resultado esperado, resultado obtenido y estado. Distinguir las pruebas automatizadas, las revisiones manuales informadas y las validaciones pendientes.
+- Crear registros de pruebas cuando exista evidencia de la fase y conservar los resultados anteriores al documentar verificaciones adicionales.
