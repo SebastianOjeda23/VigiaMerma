@@ -67,7 +67,7 @@
   .card .ins { margin-bottom: 12px; width: 40px; height: 40px; }
   .card h3 { margin: 0 0 4px; font-size: .98rem; } .card p { margin: 0; font-size: .84rem; color: var(--suave); line-height: 1.55; }
   /* Los títulos reciben el foco al navegar. Las tarjetas y los botones conservan su contorno. */
-  #preventiva-titulo:focus, #preventiva-seccion-titulo:focus { outline: none; }
+  #preventiva-titulo:focus, #preventiva-seccion-titulo:focus, #trabajadores-titulo:focus { outline: none; }
   /* Las tarjetas conservan la base del portal y usan colores propios por funcionalidad. */
   #tarjetas-preventiva { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .card.tarjeta-preventiva {
@@ -90,6 +90,31 @@
     font-size: .84rem; font-weight: 600; color: var(--verde-osc);
   }
   .accion-preventiva svg { width: 16px; height: 16px; flex: none; }
+  /* El listado de trabajadores se adapta sin usar el ancho mínimo de las tablas. */
+  #v-trabajadores .kpis { margin-top: 16px; }
+  #v-trabajadores .kpi { display: flex; align-items: center; gap: 12px; }
+  .icono-indicador, .avatar-trabajador { display: grid; place-items: center; flex: none; width: 40px; height: 40px; background: var(--verde-cl); color: var(--verde-osc); border-radius: 10px; }
+  .icono-indicador svg, .busqueda-trabajadores svg, .editar-areas svg { width: 18px; height: 18px; flex: none; }
+  .kpi-sin-areas .icono-indicador { background: var(--ambar-cl); color: var(--ambar); }
+  #v-trabajadores .herr label { flex: 1 1 180px; min-width: 0; font-size: .85rem; }
+  #v-trabajadores .herr input, #v-trabajadores .herr select { display: block; width: 100%; min-width: 0; margin-top: 4px; }
+  .busqueda-trabajadores { position: relative; display: block; }
+  .busqueda-trabajadores svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--suave); pointer-events: none; }
+  #v-trabajadores .busqueda-trabajadores input { padding-left: 36px; }
+  #trabajadores-confirmacion:empty { margin: 0; padding: 0; }
+  #trabajadores-lista { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+  #trabajadores-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .perfil-trabajador { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 280px; min-width: 0; }
+  .avatar-trabajador { border-radius: 50%; font-size: .85rem; font-weight: 600; }
+  #trabajadores-lista .nombre { min-width: 0; overflow-wrap: anywhere; }
+  .areas-trabajador { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .areas-trabajador .omnicanal { background: #e6f0fa; color: #18558b; }
+  .editar-areas { display: inline-flex; align-items: center; gap: 8px; }
+  #dlg-areas { width: min(500px, calc(100vw - 32px)); }
+  #dlg-areas fieldset { min-width: 0; border: 1px solid var(--linea); border-radius: 10px; margin: 0 0 12px; }
+  #dlg-areas label { display: flex; align-items: center; gap: 8px; margin: 6px 0; min-height: 28px; }
+  #dlg-areas input[type="checkbox"] { width: auto; accent-color: var(--verde); }
+  #dlg-areas .fila-b { flex-wrap: wrap; }
   .pasos { counter-reset: p; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding: 0; list-style: none; margin: 0; }
   .pasos li { counter-increment: p; background: var(--blanco); border: 1px solid var(--linea); border-left: 5px solid var(--lima); border-radius: 12px; padding: 16px 18px; font-size: .86rem; line-height: 1.55; color: var(--suave); }
   .pasos li::before { content: "Paso " counter(p); display: block; font-weight: 600; color: var(--verde-osc); margin-bottom: 2px; }
@@ -298,6 +323,53 @@
         </button>
       </div>
     </div>
+    <!-- La asignación de áreas usa el mismo catálogo de usuarios de demostración. -->
+    <section id="v-trabajadores" aria-labelledby="trabajadores-titulo" hidden>
+      <div class="hero">
+        <h1 id="trabajadores-titulo" tabindex="-1">Trabajadores</h1>
+        <p>Consulta a los operarios de perecibles y asigna las áreas donde trabajan.</p>
+        <button type="button" class="btn" data-ir="preventiva">Volver a Gestión preventiva</button>
+      </div>
+      <p id="trabajadores-sin-integracion" class="nota" hidden>La asignación de áreas aún no está integrada con el servidor.</p>
+      <div id="trabajadores-demo" hidden>
+        <div class="kpis">
+          <div class="card kpi">
+            <span class="icono-indicador" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v2"/></svg></span>
+            <div><b id="trabajadores-total">0</b><span>Trabajadores</span></div>
+          </div>
+          <div class="card kpi">
+            <span class="icono-indicador" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <div><b id="trabajadores-total-areas">0</b><span>Áreas disponibles</span></div>
+          </div>
+          <div class="card kpi kpi-sin-areas">
+            <span class="icono-indicador" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></span>
+            <div><b id="trabajadores-sin-areas">0</b><span>Sin áreas asignadas</span></div>
+          </div>
+        </div>
+        <p class="nota demo"><b>Modo demostración.</b> Los nombres y correos son ficticios. Las asignaciones se guardan solo en este navegador.</p>
+        <p class="nota" id="trabajadores-aviso" role="alert" hidden></p>
+        <p class="nota demo" id="trabajadores-confirmacion" role="status"></p>
+        <div class="card">
+          <div class="herr">
+            <label>Buscar por nombre o correo
+              <span class="busqueda-trabajadores">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
+                <input type="search" id="trabajadores-busca" placeholder="Escribe un nombre o correo">
+              </span>
+            </label>
+            <label>Área<select id="trabajadores-area"><option value="">Todas las áreas</option></select></label>
+            <label>Asignación<select id="trabajadores-asignacion">
+              <option value="">Todas las asignaciones</option>
+              <option value="sin-areas">Sin áreas asignadas</option>
+              <option value="omnicanal">Omnicanal</option>
+            </select></label>
+          </div>
+          <p class="vacio" id="trabajadores-vacio" role="status" hidden>No hay trabajadores que coincidan con los filtros.</p>
+          <ul id="trabajadores-lista" aria-label="Operarios"></ul>
+          <template id="icono-editar-areas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-4-4L5 15z"/></svg></template>
+        </div>
+      </div>
+    </section>
     <div id="preventiva-seccion" class="card" hidden>
       <h2 class="seccion" id="preventiva-seccion-titulo" tabindex="-1"></h2>
       <p class="nota">Pendiente de implementación.</p>
@@ -319,7 +391,28 @@
   </form>
 </dialog>
 
+<dialog id="dlg-areas" aria-labelledby="areas-titulo" aria-describedby="areas-trabajador">
+  <form id="form-areas">
+    <h3 id="areas-titulo">Editar áreas</h3>
+    <p id="areas-trabajador"></p>
+    <p id="areas-actuales"></p>
+    <fieldset>
+      <legend>Áreas de trabajo</legend>
+      <label><input type="checkbox" id="areas-omnicanal"> Omnicanal (las nueve áreas)</label>
+      <div id="areas-opciones"></div>
+    </fieldset>
+    <p id="areas-cantidad" role="status"></p>
+    <p class="nota" id="areas-advertencia" role="status" hidden>Sin áreas asignadas, este trabajador no recibirá alertas asociadas a áreas cuando esa función esté disponible.</p>
+    <p class="nota" id="areas-error" role="alert" hidden></p>
+    <div class="fila-b">
+      <button type="button" class="btn sec" id="areas-cancelar">Cancelar</button>
+      <button type="submit" class="btn">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="config.js"></script>
+<script src="js/trabajadores.js"></script>
 <script>
   /* ===== CONFIGURACIÓN =====
      URL_REPORTE: enlace de Archivo > Insertar informe > Sitio web o portal.
@@ -339,12 +432,23 @@
   ];
   /* ========================== */
 
+  // Catálogo ficticio compartido. Los correos de demostración solo se muestran como texto.
   const DEMO = [
-    { id: 1, nombre: "Camila Rojas",    correo: "c.rojas@ejemplo.cl",    cargo: "Gerente de tienda",       rol: "administrador",  activo: true,  ultimo_acceso: "Hoy 08:12" },
-    { id: 2, nombre: "Diego Fuentes",   correo: "d.fuentes@ejemplo.cl",  cargo: "Jefe de frutas y verduras", rol: "jefatura", activo: true,  ultimo_acceso: "Ayer 17:40" },
-    { id: 3, nombre: "Marcela Pizarro", correo: "m.pizarro@ejemplo.cl",  cargo: "Jefa de lácteos",         rol: "jefatura", activo: true,  ultimo_acceso: "Hace 3 días" },
-    { id: 4, nombre: "Tomás Araya",     correo: "t.araya@ejemplo.cl",    cargo: "Encargado de bodega",     rol: "operativo", activo: true,  ultimo_acceso: "Hoy 07:55" },
-    { id: 5, nombre: "Javiera Soto",    correo: "j.soto@ejemplo.cl",     cargo: "Reponedora de perecibles", rol: "operativo", activo: false, ultimo_acceso: "Hace 2 semanas" }
+    { id: 1, nombre: "Camila Rojas", correo: "demo.c.rojas@tottus.cl", cargo: "Gerente de tienda", rol: "administrador", activo: true, ultimo_acceso: "Hoy 08:12" },
+    { id: 2, nombre: "Diego Fuentes", correo: "demo.d.fuentes@tottus.cl", cargo: "Jefe de frutas y verduras", rol: "jefatura", activo: true, ultimo_acceso: "Ayer 17:40" },
+    { id: 3, nombre: "Marcela Pizarro", correo: "demo.m.pizarro@tottus.cl", cargo: "Jefa de lácteos", rol: "jefatura", activo: true, ultimo_acceso: "Hace 3 días" },
+    { id: 4, nombre: "Tomás Araya", correo: "demo.t.araya@tottus.cl", cargo: "Encargado de bodega", rol: "operativo", activo: true, ultimo_acceso: "Hoy 07:55", areasIniciales: ["carnes"] },
+    { id: 5, nombre: "Javiera Soto", correo: "demo.j.soto@tottus.cl", cargo: "Reponedora de perecibles", rol: "operativo", activo: false, ultimo_acceso: "Hace 2 semanas", areasIniciales: ["frutas-verduras"] },
+    { id: 6, nombre: "Camila Muñoz", correo: "demo.c.munoz@tottus.cl", cargo: "Operaria de perecibles", rol: "operativo", activo: true, areasIniciales: ["lacteos"] },
+    { id: 7, nombre: "Diego Morales", correo: "demo.d.morales@tottus.cl", cargo: "Operario de perecibles", rol: "operativo", activo: true, areasIniciales: ["quesos"] },
+    { id: 8, nombre: "Valentina Pérez", correo: "demo.v.perez@tottus.cl", cargo: "Operaria de perecibles", rol: "operativo", activo: true, areasIniciales: ["panaderia"] },
+    { id: 9, nombre: "Nicolás Silva", correo: "demo.n.silva@tottus.cl", cargo: "Operario de perecibles", rol: "operativo", activo: true, areasIniciales: ["pasteleria"] },
+    { id: 10, nombre: "Fernanda Rojas", correo: "demo.f.rojas@tottus.cl", cargo: "Operaria de perecibles", rol: "operativo", activo: true, areasIniciales: ["platos-preparados"] },
+    { id: 11, nombre: "Matías Contreras", correo: "demo.m.contreras@tottus.cl", cargo: "Operario de perecibles", rol: "operativo", activo: true, areasIniciales: ["pescados-mariscos"] },
+    { id: 12, nombre: "Daniela Torres", correo: "demo.d.torres@tottus.cl", cargo: "Operaria de perecibles", rol: "operativo", activo: true, areasIniciales: ["congelados"] },
+    { id: 13, nombre: "Felipe González", correo: "demo.f.gonzalez@tottus.cl", cargo: "Operario de perecibles", rol: "operativo", activo: true, areasIniciales: ["lacteos", "quesos"] },
+    { id: 14, nombre: "Catalina Díaz", correo: "demo.c.diaz@tottus.cl", cargo: "Operaria de perecibles", rol: "operativo", activo: true, areasIniciales: "omnicanal" },
+    { id: 15, nombre: "Sebastián Herrera", correo: "demo.s.herrera@tottus.cl", cargo: "Operario de perecibles", rol: "operativo", activo: true, areasIniciales: [] }
   ];
   const ROLES = { administrador: "Administrador", jefatura: "Jefatura", operativo: "Operativo" };
 
@@ -353,6 +457,8 @@
   let sesion = null, token = "", usuarios = [], registro = [], repActual = 0, vista = "inicio";
 
   /* ---------- Navegación ---------- */
+  // El enrutador ya desplaza cada vista al inicio. Evita que el historial restaure otra posición encima.
+  history.scrollRestoration = "manual";
   const vistas = ["inicio", "reportes", "accesos", "preventiva"];
   // Las rutas de las tarjetas definen las únicas subsecciones provisionales disponibles.
   const seccionesPreventivas = new Map(
@@ -377,26 +483,34 @@
       return;
     }
     vista = vistas.includes(v) ? v : "inicio";
+    if (vista !== "preventiva" || n !== "trabajadores") moduloTrabajadores.ocultar();
     if (vista === "reportes") repActual = Math.max(0, Math.min(REPORTES.length - 1, (parseInt(n, 10) || 1) - 1));
     vistas.forEach(x => $("v-" + x).hidden = x !== vista);
     document.querySelectorAll(".nav [data-vista]").forEach(b =>
       b.dataset.vista === vista ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     if (vista === "reportes") pintarReporte();
     if (vista === "accesos") pintarAccesos();
-    menu(false); window.scrollTo(0, 0);
     if (vista === "preventiva") pintarPreventiva(n);
+    menu(false); window.scrollTo(0, 0);
   }
   document.querySelectorAll("[data-vista]").forEach(b => { if (b.id !== "btn-menu") b.addEventListener("click", () => ir(b.dataset.vista)); });
   document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => { const [v, n] = b.dataset.ir.split("/"); ir(v, n); }));
   window.addEventListener("hashchange", ruta);
 
-  // El título recibe el foco después del retorno al inicio de la página, sin desplazarla de nuevo.
+  // Renderizar y enfocar sin desplazar permite llevar al inicio la vista que ya está visible.
   function pintarPreventiva(seccion) {
     const titulo = seccionesPreventivas.get(seccion);
+    const esTrabajadores = seccion === "trabajadores";
     $("preventiva-inicio").hidden = !!titulo;
-    $("preventiva-seccion").hidden = !titulo;
+    $("preventiva-seccion").hidden = !titulo || esTrabajadores;
+    $("v-trabajadores").hidden = !esTrabajadores;
     $("preventiva-seccion-titulo").textContent = titulo || "";
-    $(titulo ? "preventiva-seccion-titulo" : "preventiva-titulo").focus({ preventScroll: true });
+    if (esTrabajadores) {
+      moduloTrabajadores.mostrar();
+      $("trabajadores-titulo").focus({ preventScroll: true });
+    } else {
+      $(titulo ? "preventiva-seccion-titulo" : "preventiva-titulo").focus({ preventScroll: true });
+    }
   }
 
   // La barra puede ocupar varias filas. Su altura se actualiza al cambiar el ancho o la sesión.
@@ -515,6 +629,7 @@
     } catch (err) { $("r-texto").textContent = "No se pudo guardar el cambio. Intenta de nuevo."; }
   });
 
+  const moduloTrabajadores = iniciarTrabajadores(DEMO, puedeVerPreventiva, Boolean(API_URL));
   try { const g = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (g && g.usuario) { sesion = g.usuario; token = g.token || ""; } } catch (e) {}
   if (!sesion) { location.replace("login.html"); } else { pintarSesion(); actualizarAltoBarra(); ruta(); }
 </script>
