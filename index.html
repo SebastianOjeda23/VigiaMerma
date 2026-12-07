@@ -15,6 +15,8 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
+  /* Reserva la altura real de la barra al desplazar un elemento hasta el área visible. */
+  html { scroll-padding-top: var(--alto-barra, 0px); }
   body { min-height: 100vh; display: flex; flex-direction: column; background: var(--fondo); color: var(--tinta);
          font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif; }
   button, input, select, textarea { font: inherit; }
@@ -32,6 +34,7 @@
   .con-logo .logo-img { display: block; } .con-logo .logo { display: none; } .con-logo .sub { margin-left: 12px; }
   .nav { display: flex; gap: 4px; margin-left: 12px; flex: 1; }
   .nav button, .nav .menu > button { background: transparent; border: 0; color: var(--blanco); padding: 8px 14px; border-radius: 999px; font-size: .9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .nav > button, .nav .menu > button { white-space: nowrap; }
   .nav button:hover { background: rgba(255,255,255,.15); }
   .nav [aria-current="page"] { background: var(--blanco); color: var(--verde-osc); font-weight: 600; }
   .menu { position: relative; }
@@ -63,6 +66,30 @@
   .card.link:hover { box-shadow: 0 8px 22px rgba(5,60,28,.12); transform: translateY(-2px); }
   .card .ins { margin-bottom: 12px; width: 40px; height: 40px; }
   .card h3 { margin: 0 0 4px; font-size: .98rem; } .card p { margin: 0; font-size: .84rem; color: var(--suave); line-height: 1.55; }
+  /* Los títulos reciben el foco al navegar. Las tarjetas y los botones conservan su contorno. */
+  #preventiva-titulo:focus, #preventiva-seccion-titulo:focus { outline: none; }
+  /* Las tarjetas conservan la base del portal y usan colores propios por funcionalidad. */
+  #tarjetas-preventiva { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card.tarjeta-preventiva {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    padding: 20px; color: var(--tinta); transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .tarjeta-preventiva:hover { border-color: var(--verde); }
+  .tarjeta-preventiva strong { font-size: .98rem; }
+  .icono-preventiva {
+    display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px;
+    border-radius: 10px; background: var(--verde-cl); color: var(--verde-osc);
+  }
+  .icono-preventiva svg { width: 24px; height: 24px; }
+  .icono-preventiva.ambar { background: var(--ambar-cl); color: var(--ambar); }
+  .icono-preventiva.rojo { background: var(--rojo-cl); color: var(--rojo); }
+  .icono-preventiva.azul { background: #e6f0fa; color: #18558b; }
+  #tarjetas-preventiva .d { font-size: .84rem; line-height: 1.55; }
+  .accion-preventiva {
+    display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px;
+    font-size: .84rem; font-weight: 600; color: var(--verde-osc);
+  }
+  .accion-preventiva svg { width: 16px; height: 16px; flex: none; }
   .pasos { counter-reset: p; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding: 0; list-style: none; margin: 0; }
   .pasos li { counter-increment: p; background: var(--blanco); border: 1px solid var(--linea); border-left: 5px solid var(--lima); border-radius: 12px; padding: 16px 18px; font-size: .86rem; line-height: 1.55; color: var(--suave); }
   .pasos li::before { content: "Paso " counter(p); display: block; font-weight: 600; color: var(--verde-osc); margin-bottom: 2px; }
@@ -109,10 +136,29 @@
   .fila-b { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
   footer { padding: 6px 28px 22px; text-align: center; font-size: .78rem; color: var(--suave); }
 
+  /* La barra baja el menú a su propia fila antes de que se compriman sus opciones. */
+  @media (max-width: 1100px) {
+    .barra { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .nav { order: 3; flex: 0 0 100%; flex-wrap: wrap; margin: 0; position: relative; }
+    .nav .menu { position: static; }
+    .lista { z-index: 1; }
+  }
+  @media (max-width: 960px) {
+    #tarjetas-preventiva { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 760px) {
-    .barra { flex-wrap: wrap; padding: 10px 16px; gap: 8px; } .sub { display: none; }
-    .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; } .lista { position: fixed; left: 16px; right: 16px; top: 112px; width: auto; }
+    .barra { padding: 10px 16px; } .sub { display: none; }
+    .nav > button, .nav .menu > button { padding-inline: 10px; }
+    .usuario { min-width: 0; } .usuario .chip { overflow-wrap: anywhere; } .btn-claro { flex: none; }
     main { padding: 18px 16px; } .hero { padding: 26px 22px; }
+  }
+  @media (max-width: 540px) {
+    #tarjetas-preventiva { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* El estado de cursor conserva su borde sin animación ni desplazamiento. */
+  @media (prefers-reduced-motion: reduce) {
+    .card.tarjeta-preventiva { transition: none; }
+    .card.tarjeta-preventiva:hover { transform: none; }
   }
 </style>
 </head>
@@ -130,6 +176,8 @@
       <ul class="lista" id="lista" role="menu" hidden></ul>
     </div>
     <button type="button" data-vista="accesos">Gestión de accesos</button>
+    <!-- La opción se habilita al comprobar el rol de la sesión. -->
+    <button type="button" data-vista="preventiva" id="btn-preventiva" hidden>Gestión preventiva</button>
   </nav>
   <div class="usuario">
     <span class="chip" id="chip" hidden></span>
@@ -206,6 +254,56 @@
       <div class="card"><ul class="registro" id="registro"><li>Sin cambios en esta sesión.</li></ul></div>
     </div>
   </section>
+  <!-- GESTIÓN PREVENTIVA: portada y vista provisional compartida por las cuatro secciones. -->
+  <section id="v-preventiva" hidden>
+    <div id="preventiva-inicio">
+      <div class="hero">
+        <h1 tabindex="-1" id="preventiva-titulo">Gestión preventiva de merma</h1>
+        <p>Coordina las revisiones de productos perecibles, asigna áreas de trabajo, gestiona alertas y realiza el seguimiento de las acciones del personal.</p>
+      </div>
+      <!-- Cada tarjeta conserva un único botón. Los SVG refuerzan los títulos y acciones visibles. -->
+      <h2 class="seccion" id="preventiva-tarjetas-titulo">¿Qué deseas gestionar?</h2>
+      <div class="grid" id="tarjetas-preventiva" role="group" aria-labelledby="preventiva-tarjetas-titulo">
+        <button type="button" class="card link tarjeta-preventiva" data-ir="preventiva/trabajadores">
+          <span class="icono-preventiva" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v2"/></svg>
+          </span>
+          <strong>Trabajadores</strong>
+          <span class="d">Administra el personal y asigna sus áreas de trabajo.</span>
+          <span class="accion-preventiva">Ver trabajadores <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="card link tarjeta-preventiva" data-ir="preventiva/productos-en-riesgo">
+          <span class="icono-preventiva ambar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H5a2 2 0 0 1-2-2V8l3-4h10l3 4v3M3 8h16m-8 0v4"/><circle cx="16" cy="16" r="3.5"/><path d="m18.5 18.5 2.5 2.5"/></svg>
+          </span>
+          <strong>Productos en riesgo</strong>
+          <span class="d">Consulta qué productos requieren una revisión preventiva.</span>
+          <span class="accion-preventiva">Ver productos <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="card link tarjeta-preventiva" data-ir="preventiva/alertas">
+          <span class="icono-preventiva rojo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a2.2 2.2 0 0 0 4 0M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z"/></svg>
+          </span>
+          <strong>Gestión de alertas</strong>
+          <span class="d">Envía alertas e instrucciones al personal.</span>
+          <span class="accion-preventiva">Ver alertas <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="card link tarjeta-preventiva" data-ir="preventiva/seguimiento">
+          <span class="icono-preventiva azul" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3m-7 8 3 3 5-5"/></svg>
+          </span>
+          <strong>Seguimiento</strong>
+          <span class="d">Consulta el estado de las alertas y las acciones realizadas.</span>
+          <span class="accion-preventiva">Ver seguimiento <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </div>
+    <div id="preventiva-seccion" class="card" hidden>
+      <h2 class="seccion" id="preventiva-seccion-titulo" tabindex="-1"></h2>
+      <p class="nota">Pendiente de implementación.</p>
+      <button type="button" class="btn sec" data-ir="preventiva">Volver a Gestión preventiva</button>
+    </div>
+  </section>
 </main>
 
 <footer>Si un reporte pide iniciar sesión, usa tu cuenta Microsoft de la organización.</footer>
@@ -255,21 +353,58 @@
   let sesion = null, token = "", usuarios = [], registro = [], repActual = 0, vista = "inicio";
 
   /* ---------- Navegación ---------- */
-  function ir(v, n) { location.hash = v === "reportes" ? "reportes/" + ((n || repActual + 1)) : v; }
+  const vistas = ["inicio", "reportes", "accesos", "preventiva"];
+  // Las rutas de las tarjetas definen las únicas subsecciones provisionales disponibles.
+  const seccionesPreventivas = new Map(
+    [...$("tarjetas-preventiva").querySelectorAll("[data-ir]")].map(tarjeta =>
+      [tarjeta.dataset.ir.split("/")[1], tarjeta.querySelector("strong").textContent])
+  );
+
+  // La comprobación se aplica al menú y a la ruta, incluso si se escribe el hash directamente.
+  function puedeVerPreventiva() {
+    return sesion?.rol === "administrador" || sesion?.rol === "jefatura";
+  }
+
+  function ir(v, n) {
+    if (v === "reportes") n = n || repActual + 1;
+    location.hash = n ? v + "/" + n : v;
+  }
   function ruta() {
     const [v, n] = location.hash.slice(1).split("/");
-    vista = ["inicio", "reportes", "accesos"].includes(v) ? v : "inicio";
+    if (v === "preventiva" && !puedeVerPreventiva()) {
+      // Reemplazar la ruta rechazada evita dejarla como paso en el historial.
+      location.replace("#inicio");
+      return;
+    }
+    vista = vistas.includes(v) ? v : "inicio";
     if (vista === "reportes") repActual = Math.max(0, Math.min(REPORTES.length - 1, (parseInt(n, 10) || 1) - 1));
-    ["inicio", "reportes", "accesos"].forEach(x => $("v-" + x).hidden = x !== vista);
+    vistas.forEach(x => $("v-" + x).hidden = x !== vista);
     document.querySelectorAll(".nav [data-vista]").forEach(b =>
       b.dataset.vista === vista ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     if (vista === "reportes") pintarReporte();
     if (vista === "accesos") pintarAccesos();
     menu(false); window.scrollTo(0, 0);
+    if (vista === "preventiva") pintarPreventiva(n);
   }
   document.querySelectorAll("[data-vista]").forEach(b => { if (b.id !== "btn-menu") b.addEventListener("click", () => ir(b.dataset.vista)); });
   document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => { const [v, n] = b.dataset.ir.split("/"); ir(v, n); }));
   window.addEventListener("hashchange", ruta);
+
+  // El título recibe el foco después del retorno al inicio de la página, sin desplazarla de nuevo.
+  function pintarPreventiva(seccion) {
+    const titulo = seccionesPreventivas.get(seccion);
+    $("preventiva-inicio").hidden = !!titulo;
+    $("preventiva-seccion").hidden = !titulo;
+    $("preventiva-seccion-titulo").textContent = titulo || "";
+    $(titulo ? "preventiva-seccion-titulo" : "preventiva-titulo").focus({ preventScroll: true });
+  }
+
+  // La barra puede ocupar varias filas. Su altura se actualiza al cambiar el ancho o la sesión.
+  const barra = document.querySelector(".barra");
+  function actualizarAltoBarra() {
+    document.documentElement.style.setProperty("--alto-barra", barra.offsetHeight + "px");
+  }
+  new ResizeObserver(actualizarAltoBarra).observe(barra);
 
   /* ---------- Menú desplegable ---------- */
   const lista = $("lista"), btnMenu = $("btn-menu");
@@ -321,6 +456,8 @@
   }
   function pintarSesion() {
     $("chip").hidden = !sesion; $("btn-sesion").textContent = "Salir";
+    // Mantener oculta la opción hasta conocer el rol de la sesión.
+    $("btn-preventiva").hidden = !puedeVerPreventiva();
     if (sesion) $("chip").textContent = sesion.nombre + " · " + (ROLES[sesion.rol] || sesion.rol);
   }
   $("btn-sesion").addEventListener("click", salir);
@@ -379,7 +516,7 @@
   });
 
   try { const g = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (g && g.usuario) { sesion = g.usuario; token = g.token || ""; } } catch (e) {}
-  if (!sesion) { location.replace("login.html"); } else { pintarSesion(); ruta(); }
+  if (!sesion) { location.replace("login.html"); } else { pintarSesion(); actualizarAltoBarra(); ruta(); }
 </script>
 </body>
 </html>
