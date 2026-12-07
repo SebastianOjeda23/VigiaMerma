@@ -1,5 +1,5 @@
 /* La asignación simulada reutiliza el catálogo del portal y guarda solo relaciones entre identificadores. */
-function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
+function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada, api, normalizar) {
   const clave = "vigiamerma.asignaciones-areas.v1";
   const areas = new Map([
     ["lacteos", "Lácteos"], ["quesos", "Quesos"], ["panaderia", "Panadería"],
@@ -7,7 +7,7 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
     ["carnes", "Carnes"], ["pescados-mariscos", "Pescados y mariscos"],
     ["frutas-verduras", "Frutas y verduras"], ["congelados", "Congelados"]
   ]);
-  const trabajadores = new Map(usuariosDemo.filter(usuario => usuario.rol === "operativo")
+  const trabajadores = new Map((apiConfigurada ? [] : usuariosDemo).filter(usuario => usuario.rol === "operativo")
     .map(usuario => [String(usuario.id), usuario]));
   const elemento = id => document.getElementById(id);
   const lista = elemento("trabajadores-lista");
@@ -17,20 +17,27 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
   const dialogo = elemento("dlg-areas");
   const opciones = elemento("areas-opciones");
   const omnicanal = elemento("areas-omnicanal");
-  const puedeEditar = () => tienePermiso() && !apiConfigurada;
+  const puedeEditar = () => tienePermiso(); // el backend valida el permiso real
   let asignaciones = new Map();
   let trabajadorEditado = null;
 
-  for (const [id, etiqueta] of areas) {
-    filtroArea.add(new Option(etiqueta, id));
-    const label = document.createElement("label");
-    const casilla = document.createElement("input");
-    casilla.type = "checkbox";
-    casilla.value = id;
-    label.append(casilla, document.createTextNode(etiqueta));
-    opciones.append(label);
+  let casillas = [];
+  // Se vuelve a llamar cuando la API entrega el catálogo real de áreas.
+  function montarAreas() {
+    filtroArea.replaceChildren(new Option("Todas las áreas", ""));
+    opciones.replaceChildren();
+    for (const [id, etiqueta] of areas) {
+      filtroArea.add(new Option(etiqueta, id));
+      const label = document.createElement("label");
+      const casilla = document.createElement("input");
+      casilla.type = "checkbox";
+      casilla.value = id;
+      label.append(casilla, document.createTextNode(etiqueta));
+      opciones.append(label);
+    }
+    casillas = [...opciones.querySelectorAll("input")];
   }
-  const casillas = [...opciones.querySelectorAll("input")];
+  montarAreas();
 
   function avisar(id, mensaje) {
     const aviso = elemento(id);
@@ -77,7 +84,7 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
   function areasDe(id, trabajador) {
     if (asignaciones.has(id)) return asignaciones.get(id);
     // Omnicanal se deriva del catálogo vigente de áreas.
-    return trabajador.areasIniciales === "omnicanal" ? [...areas.keys()] : (trabajador.areasIniciales || []);
+    return trabajador.areasIniciales === "omnicanal" ? [...areas.keys()] : (trabajador.areasIniciales || []).filter(area => areas.has(area));
   }
 
   function crearFila(id, trabajador, asignadas) {
@@ -170,7 +177,7 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
   }
 
   // Solo se cambia la vista después de guardar correctamente. Cancelar descarta las casillas editadas.
-  function guardarAsignacion(evento) {
+  async function guardarAsignacion(evento) {
     evento.preventDefault();
     if (!puedeEditar() || !dialogo.open || !trabajadores.has(trabajadorEditado)) return;
     const nuevasAreas = seleccionadas();
@@ -179,6 +186,25 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
       return;
     }
 
+    if (apiConfigurada) {
+      const id = trabajadorEditado;
+      try {
+        const u = normalizar(await api("/usuarios/" + encodeURIComponent(id) + "/areas", { method: "PUT", body: JSON.stringify({ areas: nuevasAreas }) }));
+        trabajadores.get(id).areasIniciales = u.areasIniciales;
+      } catch (err) {
+        avisar("areas-error", err.message === "403" ? "No tienes permiso para asignar áreas."
+          : "No se pudieron guardar las áreas en el servidor. Puedes reintentar o cancelar.");
+        return;
+      }
+      if (trabajadorEditado !== id) return; // el diálogo se cerró mientras se guardaba
+      avisar("trabajadores-aviso", "");
+      const nombre = trabajadores.get(id).nombre;
+      elemento("trabajadores-confirmacion").textContent = nuevasAreas.length
+        ? "Áreas guardadas para " + nombre + "." : nombre + " quedó sin áreas asignadas.";
+      pintarListado();
+      cerrarEditor(true);
+      return;
+    }
     // Leer otra vez conserva las asignaciones de otros operarios guardadas desde otra pestaña.
     const { datos, inaccesible } = leerAsignaciones();
     if (inaccesible) {
@@ -203,11 +229,27 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada) {
     cerrarEditor(true);
   }
 
-  function mostrar() {
+  async function mostrar() {
     if (!tienePermiso()) return;
-    elemento("trabajadores-sin-integracion").hidden = !apiConfigurada;
-    elemento("trabajadores-demo").hidden = apiConfigurada;
-    if (apiConfigurada) return;
+    elemento("trabajadores-demo").hidden = false;
+    elemento("trabajadores-modo-demo").hidden = apiConfigurada;
+    elemento("trabajadores-confirmacion").textContent = "";
+    if (apiConfigurada) {
+      avisar("trabajadores-aviso", "");
+      try {
+        const [listaAreas, usuarios] = await Promise.all([api("/areas"), api("/usuarios")]);
+        areas.clear();
+        listaAreas.forEach(area => areas.set(area.codigo, area.nombre));
+        montarAreas();
+        trabajadores.clear();
+        usuarios.map(normalizar).filter(u => u.rol === "operativo").forEach(u => trabajadores.set(String(u.id), u));
+      } catch {
+        trabajadores.clear();
+        avisar("trabajadores-aviso", "No se pudo cargar la lista de trabajadores desde el servidor.");
+      }
+      pintarListado();
+      return;
+    }
 
     const { datos, inaccesible, invalido } = leerAsignaciones();
     asignaciones = datos;

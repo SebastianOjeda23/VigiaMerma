@@ -60,15 +60,15 @@
     <form id="f" novalidate>
       <h2>Ingresar</h2>
       <p>Usa tu cuenta de administrador o jefatura para ingresar al portal.</p>
-      <label for="correo">Correo</label>
-      <input id="correo" type="email" autocomplete="username" required>
+      <label for="correo">Usuario</label>
+      <input id="correo" type="text" autocomplete="username" required>
       <label for="clave">Contraseña</label>
       <div class="clave">
         <input id="clave" type="password" autocomplete="current-password" required>
         <button type="button" id="ver" aria-pressed="false">Mostrar</button>
       </div>
       <div class="demo" id="demo" hidden>
-        <b>Modo demostración.</b> Escribe cualquier correo y contraseña.
+        <b>Modo demostración.</b> Escribe cualquier usuario y contraseña.
         <label for="rol">Entrar como</label>
         <select id="rol"><option value="administrador">Administrador (gerente de tienda)</option><option value="jefatura">Jefatura de departamento</option></select>
       </div>
@@ -106,14 +106,15 @@
 
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
-    const correo = $("correo").value.trim(), clave = $("clave").value;
-    if (!correo || !clave) return fallo("Escribe tu correo y tu contraseña.");
+    const username = $("correo").value.trim(), clave = $("clave").value;
+    if (!username || !clave) return fallo("Escribe tu usuario y tu contraseña.");
     $("error").hidden = true; $("entrar").disabled = true; $("entrar").textContent = "Ingresando…";
     let sesion;
     try {
       if (API_URL) {
-        const r = await fetch(API_URL + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, clave }) });
-        if (r.status === 401 || r.status === 422) return fallo("Correo o contraseña incorrectos.");
+        const r = await fetch(API_URL + "/auth/login", { // La API usa OAuth2: formulario con username y password (el Content-Type lo fija el navegador).
+        method: "POST", body: new URLSearchParams({ username, password: clave }) });
+        if (r.status === 401 || r.status === 422) return fallo("Usuario o contraseña incorrectos.");
         if (r.status === 403) return fallo("Tu acceso fue revocado. Habla con el gerente de tienda.");
         if (!r.ok) return fallo("No se pudo ingresar. Intenta de nuevo en un momento.");
         const d = await r.json();

@@ -90,6 +90,18 @@
     font-size: .84rem; font-weight: 600; color: var(--verde-osc);
   }
   .accion-preventiva svg { width: 16px; height: 16px; flex: none; }
+  /* Vistas de productos, alertas y seguimiento */
+  #v-productos .kpis, #v-seguimiento .kpis { margin-top: 16px; }
+  #v-productos .herr label, #v-alertas .herr label, #v-seguimiento .herr label { flex: 1 1 180px; min-width: 0; font-size: .85rem; }
+  #v-productos .herr input, #v-productos .herr select, #v-alertas .herr select, #v-seguimiento .herr select { display: block; width: 100%; margin-top: 4px; }
+  #productos-titulo:focus, #alertas-titulo:focus, #seguimiento-titulo:focus { outline: none; }
+  .tabla-scroll { overflow-x: auto; }
+  #alertas-confirmacion:empty { margin: 0; padding: 0; }
+  #alertas-nueva { margin: 4px 0 12px; }
+  #alertas-lista { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+  .item-alerta .cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .item-alerta small, #productos-filas small, #seguimiento-filas small { display: block; color: var(--suave); font-size: .76rem; }
+  .item-alerta p { margin: 8px 0; }
   /* El listado de trabajadores se adapta sin usar el ancho mínimo de las tablas. */
   #v-trabajadores .kpis { margin-top: 16px; }
   #v-trabajadores .kpi { display: flex; align-items: center; gap: 12px; }
@@ -330,7 +342,6 @@
         <p>Consulta a los operarios de perecibles y asigna las áreas donde trabajan.</p>
         <button type="button" class="btn" data-ir="preventiva">Volver a Gestión preventiva</button>
       </div>
-      <p id="trabajadores-sin-integracion" class="nota" hidden>La asignación de áreas aún no está integrada con el servidor.</p>
       <div id="trabajadores-demo" hidden>
         <div class="kpis">
           <div class="card kpi">
@@ -346,7 +357,7 @@
             <div><b id="trabajadores-sin-areas">0</b><span>Sin áreas asignadas</span></div>
           </div>
         </div>
-        <p class="nota demo"><b>Modo demostración.</b> Los nombres y correos son ficticios. Las asignaciones se guardan solo en este navegador.</p>
+        <p id="trabajadores-modo-demo" class="nota demo" hidden><b>Modo demostración.</b> Los nombres y correos son ficticios. Las asignaciones se guardan solo en este navegador.</p>
         <p class="nota" id="trabajadores-aviso" role="alert" hidden></p>
         <p class="nota demo" id="trabajadores-confirmacion" role="status"></p>
         <div class="card">
@@ -370,11 +381,66 @@
         </div>
       </div>
     </section>
-    <div id="preventiva-seccion" class="card" hidden>
-      <h2 class="seccion" id="preventiva-seccion-titulo" tabindex="-1"></h2>
-      <p class="nota">Pendiente de implementación.</p>
-      <button type="button" class="btn sec" data-ir="preventiva">Volver a Gestión preventiva</button>
-    </div>
+    <section id="v-productos" aria-labelledby="productos-titulo" hidden>
+      <div class="hero">
+        <h1 id="productos-titulo" tabindex="-1">Productos en riesgo</h1>
+        <p>Productos del último cálculo ordenados de mayor a menor riesgo de merma.</p>
+        <button type="button" class="btn" data-ir="preventiva">Volver a Gestión preventiva</button>
+      </div>
+      <p class="nota demo" id="productos-demo" hidden><b>Modo demostración.</b> Los productos y alertas son ficticios y se pierden al recargar.</p><p class="nota" id="productos-aviso" role="alert" hidden></p>
+      <div id="productos-contenido">
+        <div class="kpis"><div class="card kpi"><div><b id="productos-alto">0</b><span>Riesgo alto</span></div></div><div class="card kpi"><div><b id="productos-medio">0</b><span>Riesgo medio</span></div></div><div class="card kpi"><div><b id="productos-bajo">0</b><span>Riesgo bajo</span></div></div></div>
+        <div class="card">
+          <div class="herr">
+            <label>Buscar por SKU o nombre<input type="search" id="productos-busca" data-filtro placeholder="Escribe un SKU o nombre"></label>
+            <label>Nivel<select id="productos-nivel" data-filtro><option value="">Todos los niveles</option><option value="alto">Alto</option><option value="medio">Medio</option><option value="bajo">Bajo</option></select></label>
+            <label>Área<select id="productos-area" data-filtro><option value="">Todas las áreas</option></select></label>
+          </div>
+          <p class="vacio" id="productos-vacio" role="status" hidden>No hay productos que coincidan con los filtros.</p>
+          <div class="tabla-scroll"><table><thead><tr><th>Producto</th><th>Nivel</th><th>Índice</th><th>Unid. en riesgo</th><th>Stock</th><th>Días al retiro</th><th>Vence</th><th></th></tr></thead><tbody id="productos-filas"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+    <section id="v-alertas" aria-labelledby="alertas-titulo" hidden>
+      <div class="hero">
+        <h1 id="alertas-titulo" tabindex="-1">Gestión de alertas</h1>
+        <p>Revisa las alertas vigentes y envía instrucciones al personal del área.</p>
+        <button type="button" class="btn" data-ir="preventiva">Volver a Gestión preventiva</button>
+      </div>
+      <p class="nota demo" id="alertas-demo" hidden><b>Modo demostración.</b> Los productos y alertas son ficticios y se pierden al recargar.</p><p class="nota" id="alertas-aviso" role="alert" hidden></p>
+      <p class="nota demo" id="alertas-confirmacion" role="status"></p>
+      <div id="alertas-contenido">
+        <div class="card">
+          <div class="herr">
+            <label>Estado<select id="alertas-estado" data-filtro><option value="">Todos los estados</option><option value="pendiente">Pendiente</option><option value="revisada">Revisada</option><option value="atendida">Atendida</option></select></label>
+            <label>Área<select id="alertas-area" data-filtro><option value="">Todas las áreas</option></select></label>
+            <label>Origen<select id="alertas-origen" data-filtro><option value="">Todos los orígenes</option><option value="automatica">Automática</option><option value="jefatura">Manual</option></select></label>
+          </div>
+          <button type="button" class="btn" id="alertas-nueva" hidden>Nueva alerta manual</button>
+          <p class="vacio" id="alertas-vacio" role="status" hidden>No hay alertas que coincidan con los filtros.</p>
+          <ul id="alertas-lista" aria-label="Alertas"></ul>
+        </div>
+      </div>
+    </section>
+    <section id="v-seguimiento" aria-labelledby="seguimiento-titulo" hidden>
+      <div class="hero">
+        <h1 id="seguimiento-titulo" tabindex="-1">Seguimiento</h1>
+        <p>Consulta el estado de las alertas y las acciones realizadas por el personal.</p>
+        <button type="button" class="btn" data-ir="preventiva">Volver a Gestión preventiva</button>
+      </div>
+      <p class="nota demo" id="seguimiento-demo" hidden><b>Modo demostración.</b> Los productos y alertas son ficticios y se pierden al recargar.</p><p class="nota" id="seguimiento-aviso" role="alert" hidden></p>
+      <div id="seguimiento-contenido">
+        <div class="kpis"><div class="card kpi"><div><b id="seguimiento-pendiente">0</b><span>Pendientes</span></div></div><div class="card kpi"><div><b id="seguimiento-revisada">0</b><span>Revisadas</span></div></div><div class="card kpi"><div><b id="seguimiento-atendida">0</b><span>Atendidas</span></div></div></div>
+        <div class="card">
+          <div class="herr">
+            <label>Estado<select id="seguimiento-estado" data-filtro><option value="">Todos los estados</option><option value="pendiente">Pendiente</option><option value="revisada">Revisada</option><option value="atendida">Atendida</option></select></label>
+            <label>Área<select id="seguimiento-area" data-filtro><option value="">Todas las áreas</option></select></label>
+          </div>
+          <p class="vacio" id="seguimiento-vacio" role="status" hidden>No hay alertas que coincidan con los filtros.</p>
+          <div class="tabla-scroll"><table><thead><tr><th>Producto</th><th>Estado</th><th>Instrucción</th><th>Atendida por</th><th>Acción realizada</th><th>Actualizada</th></tr></thead><tbody id="seguimiento-filas"></tbody></table></div>
+        </div>
+      </div>
+    </section>
   </section>
 </main>
 
@@ -411,9 +477,24 @@
   </form>
 </dialog>
 
+<dialog id="dlg-alerta" aria-labelledby="alerta-titulo">
+  <form id="f-alerta">
+    <h3 id="alerta-titulo">Enviar alerta</h3>
+    <p>La instrucción llegará al personal del área del producto. Si ya existe una alerta sin atender, se agrega a ella.</p>
+    <label for="alerta-producto">Producto</label><select id="alerta-producto"></select>
+    <label for="alerta-instruccion">Instrucción</label>
+    <select id="alerta-instruccion"><option value="retirar">Retirar</option><option value="rebajar">Rebajar precio</option><option value="reubicar">Reubicar</option><option value="revisar">Revisar</option></select>
+    <label for="alerta-lote">Lote (opcional)</label><input id="alerta-lote" maxlength="40">
+    <label for="alerta-comentario">Observaciones (opcional)</label><textarea id="alerta-comentario" rows="3" maxlength="300"></textarea>
+    <p class="nota" id="alerta-error" role="alert" hidden></p>
+    <div class="fila-b"><button type="button" class="btn sec" id="alerta-cancelar">Cancelar</button><button type="submit" class="btn">Enviar alerta</button></div>
+  </form>
+</dialog>
+
 <script src="config.js"></script>
 <script src="js/sesion-web.js"></script>
 <script src="js/trabajadores.js"></script>
+<script src="js/gestion-preventiva.js"></script>
 <script>
   /* ===== CONFIGURACIÓN =====
      URL_REPORTE: enlace de Archivo > Insertar informe > Sitio web o portal.
@@ -421,9 +502,11 @@
      API_URL: está en config.js (compartido con login.html). Si queda vacía,
      la gestión de accesos funciona en modo demostración con datos de ejemplo.
      La API debe ofrecer (ver notas del chat):
-       POST  /auth/login               -> { access_token, usuario: { nombre, rol } }
-       GET   /usuarios                 -> [ { id, nombre, correo, cargo, rol, activo, ultimo_acceso } ]
-       PATCH /usuarios/{id}/acceso     -> body { activo, motivo }  (solo rol "administrador") */
+       POST  /auth/login               -> formulario username/password -> { access_token, usuario }
+       GET   /usuarios                 -> [ { usuario_id, username, nombre, email, rol, activo, areas: [{codigo, nombre}] } ]
+       PATCH /usuarios/{usuario_id}    -> body { activo }
+       GET   /areas                    -> [ { codigo, nombre } ]
+       PUT   /usuarios/{usuario_id}/areas -> body { areas: [codigo] } */
   const URL_REPORTE = "https://app.powerbi.com/reportEmbed?reportId=f0cfb75c-9f48-4f1f-b60e-90999b015f6d&autoAuth=true&ctid=38a1e0a1-b6b1-42e9-b3a9-597626670b17";
   const REPORTES = [
     { codigo: "R1", nombre: "Dashboard general",   desc: "Resumen de merma, stock y ventas",        pagina: "" },
@@ -453,6 +536,13 @@
   ];
   const ROLES = { administrador: "Administrador", jefatura: "Jefatura", operativo: "Operativo" };
 
+  // Convierte un usuario de la API al formato interno del portal (la demo ya usa este formato).
+  function normalizarUsuario(u) {
+    if (u.usuario_id === undefined) return u;
+    return { id: u.usuario_id, username: u.username, nombre: u.nombre, correo: u.email || "", cargo: "", rol: u.rol,
+      activo: u.activo !== false, areasIniciales: (u.areas || []).map(a => a.codigo) };
+  }
+
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let sesion = null, token = "", usuarios = [], registro = [], repActual = 0, vista = "inicio";
@@ -462,6 +552,7 @@
   history.scrollRestoration = "manual";
   const vistas = ["inicio", "reportes", "accesos", "preventiva"];
   // Las rutas de las tarjetas definen las únicas subsecciones provisionales disponibles.
+  const vistasPreventivas = { trabajadores: "trabajadores", "productos-en-riesgo": "productos", alertas: "alertas", seguimiento: "seguimiento" };
   const seccionesPreventivas = new Map(
     [...$("tarjetas-preventiva").querySelectorAll("[data-ir]")].map(tarjeta =>
       [tarjeta.dataset.ir.split("/")[1], tarjeta.querySelector("strong").textContent])
@@ -490,6 +581,7 @@
     }
     vista = vistas.includes(v) ? v : "inicio";
     if (vista !== "preventiva" || n !== "trabajadores") moduloTrabajadores.ocultar();
+    if (vista !== "preventiva") moduloPreventiva.ocultar();
     if (vista === "reportes") repActual = Math.max(0, Math.min(REPORTES.length - 1, (parseInt(n, 10) || 1) - 1));
     vistas.forEach(x => $("v-" + x).hidden = x !== vista);
     document.querySelectorAll(".nav [data-vista]").forEach(b =>
@@ -506,17 +598,12 @@
   // Renderizar y enfocar sin desplazar permite llevar al inicio la vista que ya está visible.
   function pintarPreventiva(seccion) {
     const titulo = seccionesPreventivas.get(seccion);
-    const esTrabajadores = seccion === "trabajadores";
+    const destino = titulo ? vistasPreventivas[seccion] : null;
     $("preventiva-inicio").hidden = !!titulo;
-    $("preventiva-seccion").hidden = !titulo || esTrabajadores;
-    $("v-trabajadores").hidden = !esTrabajadores;
-    $("preventiva-seccion-titulo").textContent = titulo || "";
-    if (esTrabajadores) {
-      moduloTrabajadores.mostrar();
-      $("trabajadores-titulo").focus({ preventScroll: true });
-    } else {
-      $(titulo ? "preventiva-seccion-titulo" : "preventiva-titulo").focus({ preventScroll: true });
-    }
+    Object.entries(vistasPreventivas).forEach(([k, v]) => { $("v-" + v).hidden = k !== seccion; });
+    if (seccion === "trabajadores") moduloTrabajadores.mostrar();
+    else if (destino) moduloPreventiva.mostrar(destino);
+    $(destino ? destino + "-titulo" : "preventiva-titulo").focus({ preventScroll: true });
   }
 
   // La barra puede ocupar varias filas. Su altura se actualiza al cambiar el ancho o la sesión.
@@ -569,7 +656,7 @@
   /* ---------- Sesión (el inicio de sesión está en login.html) ---------- */
   function salir() { SesionWeb.borrar(); location.replace("login.html"); }
   async function api(ruta, op) {
-    const r = await fetch(API_URL + ruta, Object.assign({}, op, { headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}) }));
+    const r = await fetch(API_URL + ruta, Object.assign({}, op, { headers: Object.assign({}, op && op.body ? { "Content-Type": "application/json" } : {}, token ? { Authorization: "Bearer " + token } : {}) }));
     if (r.status === 401) salir();
     if (!r.ok) throw new Error(r.status); return r.json();
   }
@@ -589,7 +676,7 @@
     if (!sesion) { bloq.innerHTML = "<p><b>Esta sección es solo para el administrador.</b></p><p>Ingresa con tu cuenta para continuar.</p>"; return; }
     if (!puedeGestionarAccesos()) { bloq.innerHTML = "<p><b>No tienes permiso para ver esta sección.</b></p><p>Solo el administrador puede administrar accesos.</p>"; return; }
     if (!usuarios.length) {
-      try { usuarios = API_URL ? await api("/usuarios") : DEMO.map(u => Object.assign({}, u)); }
+      try { usuarios = API_URL ? (await api("/usuarios")).map(normalizarUsuario) : DEMO.map(u => Object.assign({}, u)); }
       catch (e) { bloq.innerHTML = "<p>No se pudo cargar la lista de personal. Intenta de nuevo más tarde.</p>"; return; }
     }
     // La sesión puede cambiar mientras se carga el listado.
@@ -599,12 +686,12 @@
   function filas() {
     const q = $("busca").value.trim().toLowerCase(), f = $("filtro").value;
     const vis = usuarios.filter(u => (f === "todos" || (f === "activos") === u.activo) &&
-      (u.nombre + " " + u.correo + " " + u.cargo).toLowerCase().includes(q));
+      [u.nombre, u.username, u.correo, u.cargo].join(" ").toLowerCase().includes(q));
     $("k-tot").textContent = usuarios.length;
     $("k-act").textContent = usuarios.filter(u => u.activo).length;
     $("k-rev").textContent = usuarios.filter(u => !u.activo).length;
     $("filas").innerHTML = vis.length ? vis.map(u =>
-      '<tr class="' + (u.activo ? "" : "off") + '"><td class="nombre"><b>' + esc(u.nombre) + '</b><small>' + esc(u.cargo) + ' · ' + esc(u.correo) + '</small></td>' +
+      '<tr class="' + (u.activo ? "" : "off") + '"><td class="nombre"><b>' + esc(u.nombre) + '</b><small>' + esc([u.cargo, u.correo || u.username].filter(Boolean).join(' · ')) + '</small></td>' +
       '<td><span class="badge b-rol">' + esc(ROLES[u.rol] || u.rol) + '</span></td><td>' + esc(u.ultimo_acceso || "—") + '</td>' +
       '<td><span class="badge ' + (u.activo ? "b-act" : "b-rev") + '">' + (u.activo ? "Con acceso" : "Revocado") + '</span></td>' +
       '<td style="text-align:right">' + (u.rol === "administrador" ? "" :
@@ -622,16 +709,18 @@
     $("r-texto").textContent = revocar
       ? objetivo.nombre + " dejará de poder ingresar al portal y a la app. Puedes restaurar el acceso más adelante."
       : objetivo.nombre + " volverá a poder ingresar al portal y a la app.";
-    $("r-motivo-w").hidden = !revocar; $("r-ok").textContent = revocar ? "Revocar acceso" : "Restaurar acceso";
+    // El contrato del servidor solo guarda el estado de acceso.
+    $("r-motivo-w").hidden = !revocar || !!API_URL;
+    $("r-ok").textContent = revocar ? "Revocar acceso" : "Restaurar acceso";
     $("r-ok").className = "btn " + (revocar ? "peligro" : ""); $("dlg-rev").showModal();
   });
   $("r-cancel").addEventListener("click", () => $("dlg-rev").close());
   $("f-rev").addEventListener("submit", async e => {
     e.preventDefault();
     if (!puedeGestionarAccesos() || !objetivo) return;
-    const u = objetivo, activo = !u.activo, motivo = activo ? "" : $("r-motivo").value;
+    const u = objetivo, activo = !u.activo, motivo = activo || API_URL ? "" : $("r-motivo").value;
     try {
-      if (API_URL) await api("/usuarios/" + encodeURIComponent(u.id) + "/acceso", { method: "PATCH", body: JSON.stringify({ activo, motivo }) });
+      if (API_URL) await api("/usuarios/" + encodeURIComponent(u.id), { method: "PATCH", body: JSON.stringify({ activo }) });
       u.activo = activo;
       const h = new Date().toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" });
       registro.unshift(h + " · " + sesion.nombre + (activo ? " restauró el acceso de " : " revocó el acceso de ") + u.nombre + (motivo ? " (" + motivo + ")" : ""));
@@ -639,7 +728,8 @@
     } catch (err) { $("r-texto").textContent = "No se pudo guardar el cambio. Intenta de nuevo."; }
   });
 
-  const moduloTrabajadores = iniciarTrabajadores(DEMO, puedeVerPreventiva, Boolean(API_URL));
+  const moduloPreventiva = iniciarGestionPreventiva(Boolean(API_URL), api, () => sesion?.rol, () => sesion?.nombre || "");
+  const moduloTrabajadores = iniciarTrabajadores(DEMO, puedeVerPreventiva, Boolean(API_URL), api, normalizarUsuario);
 
   // Revisar antes de mostrar cualquier vista, incluso al volver desde la caché de navegación.
   function iniciarPortal() {
@@ -652,6 +742,7 @@
       $("btn-preventiva").hidden = true;
       $("btn-accesos").hidden = true;
       moduloTrabajadores.ocultar();
+      moduloPreventiva.ocultar();
       location.replace(motivo ? "login.html?motivo=" + motivo : "login.html");
       return;
     }
