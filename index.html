@@ -200,7 +200,7 @@
       </button>
       <ul class="lista" id="lista" role="menu" hidden></ul>
     </div>
-    <button type="button" data-vista="accesos">Gestión de accesos</button>
+    <button type="button" data-vista="accesos" id="btn-accesos" hidden>Gestión de accesos</button>
     <!-- La opción se habilita al comprobar el rol de la sesión. -->
     <button type="button" data-vista="preventiva" id="btn-preventiva" hidden>Gestión preventiva</button>
   </nav>
@@ -412,6 +412,7 @@
 </dialog>
 
 <script src="config.js"></script>
+<script src="js/sesion-web.js"></script>
 <script src="js/trabajadores.js"></script>
 <script>
   /* ===== CONFIGURACIÓN =====
@@ -468,7 +469,11 @@
 
   // La comprobación se aplica al menú y a la ruta, incluso si se escribe el hash directamente.
   function puedeVerPreventiva() {
-    return sesion?.rol === "administrador" || sesion?.rol === "jefatura";
+    return SesionWeb.permiteRol(sesion?.rol);
+  }
+
+  function puedeGestionarAccesos() {
+    return sesion?.rol === "administrador";
   }
 
   function ir(v, n) {
@@ -476,6 +481,7 @@
     location.hash = n ? v + "/" + n : v;
   }
   function ruta() {
+    if (!sesion) return;
     const [v, n] = location.hash.slice(1).split("/");
     if (v === "preventiva" && !puedeVerPreventiva()) {
       // Reemplazar la ruta rechazada evita dejarla como paso en el historial.
@@ -561,8 +567,7 @@
   $("pantalla").addEventListener("click", () => { const e = $("contenedor"); if (e.requestFullscreen) e.requestFullscreen(); });
 
   /* ---------- Sesión (el inicio de sesión está en login.html) ---------- */
-  const KEY = "tottus_sesion";
-  function salir() { try { sessionStorage.removeItem(KEY); } catch (e) {} location.replace("login.html"); }
+  function salir() { SesionWeb.borrar(); location.replace("login.html"); }
   async function api(ruta, op) {
     const r = await fetch(API_URL + ruta, Object.assign({}, op, { headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}) }));
     if (r.status === 401) salir();
@@ -572,6 +577,7 @@
     $("chip").hidden = !sesion; $("btn-sesion").textContent = "Salir";
     // Mantener oculta la opción hasta conocer el rol de la sesión.
     $("btn-preventiva").hidden = !puedeVerPreventiva();
+    $("btn-accesos").hidden = !puedeGestionarAccesos();
     if (sesion) $("chip").textContent = sesion.nombre + " · " + (ROLES[sesion.rol] || sesion.rol);
   }
   $("btn-sesion").addEventListener("click", salir);
@@ -581,11 +587,13 @@
     const bloq = $("acc-bloqueo"), panel = $("acc-panel");
     panel.hidden = true; bloq.hidden = false;
     if (!sesion) { bloq.innerHTML = "<p><b>Esta sección es solo para el administrador.</b></p><p>Ingresa con tu cuenta para continuar.</p>"; return; }
-    if (sesion.rol !== "administrador") { bloq.innerHTML = "<p><b>No tienes permiso para ver esta sección.</b></p><p>Solo el administrador puede administrar accesos.</p>"; return; }
+    if (!puedeGestionarAccesos()) { bloq.innerHTML = "<p><b>No tienes permiso para ver esta sección.</b></p><p>Solo el administrador puede administrar accesos.</p>"; return; }
     if (!usuarios.length) {
       try { usuarios = API_URL ? await api("/usuarios") : DEMO.map(u => Object.assign({}, u)); }
       catch (e) { bloq.innerHTML = "<p>No se pudo cargar la lista de personal. Intenta de nuevo más tarde.</p>"; return; }
     }
+    // La sesión puede cambiar mientras se carga el listado.
+    if (!puedeGestionarAccesos()) return;
     bloq.hidden = true; panel.hidden = false; $("nota-demo").hidden = !!API_URL; filas();
   }
   function filas() {
@@ -619,7 +627,9 @@
   });
   $("r-cancel").addEventListener("click", () => $("dlg-rev").close());
   $("f-rev").addEventListener("submit", async e => {
-    e.preventDefault(); const u = objetivo, activo = !u.activo, motivo = activo ? "" : $("r-motivo").value;
+    e.preventDefault();
+    if (!puedeGestionarAccesos() || !objetivo) return;
+    const u = objetivo, activo = !u.activo, motivo = activo ? "" : $("r-motivo").value;
     try {
       if (API_URL) await api("/usuarios/" + encodeURIComponent(u.id) + "/acceso", { method: "PATCH", body: JSON.stringify({ activo, motivo }) });
       u.activo = activo;
@@ -630,8 +640,27 @@
   });
 
   const moduloTrabajadores = iniciarTrabajadores(DEMO, puedeVerPreventiva, Boolean(API_URL));
-  try { const g = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (g && g.usuario) { sesion = g.usuario; token = g.token || ""; } } catch (e) {}
-  if (!sesion) { location.replace("login.html"); } else { pintarSesion(); actualizarAltoBarra(); ruta(); }
+
+  // Revisar antes de mostrar cualquier vista, incluso al volver desde la caché de navegación.
+  function iniciarPortal() {
+    const { sesion: recuperada, motivo } = SesionWeb.recuperar(Boolean(API_URL));
+    sesion = recuperada?.usuario || null;
+    token = recuperada?.token || "";
+    if (!puedeGestionarAccesos() && $("dlg-rev").open) $("dlg-rev").close();
+    if (!sesion) {
+      vistas.forEach(v => { $("v-" + v).hidden = true; });
+      $("btn-preventiva").hidden = true;
+      $("btn-accesos").hidden = true;
+      moduloTrabajadores.ocultar();
+      location.replace(motivo ? "login.html?motivo=" + motivo : "login.html");
+      return;
+    }
+    pintarSesion();
+    actualizarAltoBarra();
+    ruta();
+  }
+  iniciarPortal();
+  window.addEventListener("pageshow", evento => { if (evento.persisted) iniciarPortal(); });
 </script>
 </body>
 </html>
