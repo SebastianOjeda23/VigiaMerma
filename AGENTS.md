@@ -78,6 +78,10 @@ Las asignaciones podrán ser administradas por los roles de administrador y jefa
 
 ## 7. Roles y permisos
 
+El portal web es exclusivo para administrador y jefatura. El perfil `operativo` utiliza la aplicación móvil de VigiaMerma. Los operarios se mantienen en el catálogo del portal para administrar sus accesos y asignarles áreas.
+
+Validar el rol tanto al iniciar sesión como al recuperar una sesión web. Mostrar Gestión de accesos solo al administrador y conservar la comprobación de permisos ante rutas directas. Gestión preventiva está disponible para administrador y jefatura.
+
 ### Administrador
 
 - Consultar reportes.
@@ -96,7 +100,7 @@ Las asignaciones podrán ser administradas por los roles de administrador y jefa
 - Incorporar instrucciones y observaciones.
 - Consultar el seguimiento de alertas y acciones realizadas.
 
-### Operario
+### Operario (aplicación móvil)
 
 - Recibir alertas correspondientes a sus áreas asignadas.
 - Consultar los productos asociados a dichas alertas.
