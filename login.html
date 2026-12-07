@@ -59,16 +59,16 @@
   <section class="panel">
     <form id="f" novalidate>
       <h2>Ingresar</h2>
-      <p>Usa tu cuenta del portal para ver los reportes.</p>
-      <label for="correo">Correo</label>
-      <input id="correo" type="email" autocomplete="username" required>
+      <p>Usa tu cuenta de administrador o jefatura para ingresar al portal.</p>
+      <label for="correo">Usuario</label>
+      <input id="correo" type="text" autocomplete="username" required>
       <label for="clave">Contraseña</label>
       <div class="clave">
         <input id="clave" type="password" autocomplete="current-password" required>
         <button type="button" id="ver" aria-pressed="false">Mostrar</button>
       </div>
       <div class="demo" id="demo" hidden>
-        <b>Modo demostración.</b> Escribe cualquier correo y contraseña.
+        <b>Modo demostración.</b> Escribe cualquier usuario y contraseña.
         <label for="rol">Entrar como</label>
         <select id="rol"><option value="administrador">Administrador (gerente de tienda)</option><option value="jefatura">Jefatura de departamento</option></select>
       </div>
@@ -79,10 +79,9 @@
   </section>
 
 <script src="config.js"></script>
+<script src="js/sesion-web.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  const KEY = "tottus_sesion";
-  try { if (JSON.parse(sessionStorage.getItem(KEY) || "null")) location.replace("index.html"); } catch (e) {}
 
   $("demo").hidden = !!API_URL;
   $("ver").addEventListener("click", () => {
@@ -93,16 +92,29 @@
 
   function fallo(msg) { $("error").textContent = msg; $("error").hidden = false; $("entrar").disabled = false; $("entrar").textContent = "Ingresar"; }
 
+  // Una sesión recuperada se revisa igual que una respuesta de ingreso recién recibida.
+  function revisarSesionGuardada() {
+    const { sesion, motivo } = SesionWeb.recuperar(Boolean(API_URL));
+    if (sesion) {
+      location.replace("index.html");
+      return;
+    }
+    const motivoRedireccion = new URLSearchParams(location.search).get("motivo");
+    if (motivo === "operario" || motivoRedireccion === "operario") fallo(SesionWeb.mensajeOperario);
+    else if (motivo === "invalida" || motivoRedireccion === "invalida") fallo("La sesión web no es válida. Vuelve a ingresar.");
+  }
+
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
-    const correo = $("correo").value.trim(), clave = $("clave").value;
-    if (!correo || !clave) return fallo("Escribe tu correo y tu contraseña.");
+    const username = $("correo").value.trim(), clave = $("clave").value;
+    if (!username || !clave) return fallo("Escribe tu usuario y tu contraseña.");
     $("error").hidden = true; $("entrar").disabled = true; $("entrar").textContent = "Ingresando…";
     let sesion;
     try {
       if (API_URL) {
-        const r = await fetch(API_URL + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, clave }) });
-        if (r.status === 401 || r.status === 422) return fallo("Correo o contraseña incorrectos.");
+        const r = await fetch(API_URL + "/auth/login", { // La API usa OAuth2: formulario con username y password (el Content-Type lo fija el navegador).
+        method: "POST", body: new URLSearchParams({ username, password: clave }) });
+        if (r.status === 401 || r.status === 422) return fallo("Usuario o contraseña incorrectos.");
         if (r.status === 403) return fallo("Tu acceso fue revocado. Habla con el gerente de tienda.");
         if (!r.ok) return fallo("No se pudo ingresar. Intenta de nuevo en un momento.");
         const d = await r.json();
@@ -111,10 +123,15 @@
         const rol = $("rol").value;
         sesion = { token: "demo", usuario: { nombre: rol === "administrador" ? "Camila Rojas" : "Diego Fuentes", rol } };
       }
-      try { sessionStorage.setItem(KEY, JSON.stringify(sesion)); } catch (err) { return fallo("Tu navegador bloquea el almacenamiento de la sesión."); }
+      const motivo = SesionWeb.motivoRechazo(sesion, Boolean(API_URL));
+      if (motivo === "operario") return fallo(SesionWeb.mensajeOperario);
+      if (motivo) return fallo("No se pudo iniciar una sesión web válida. Verifica tu perfil e intenta de nuevo.");
+      try { SesionWeb.guardar(sesion); } catch (err) { return fallo("Tu navegador bloquea el almacenamiento de la sesión."); }
       location.replace("index.html");
     } catch (err) { fallo("No se pudo conectar con el servidor. Si es la primera vez en un rato, espera unos segundos y reintenta."); }
   });
+  revisarSesionGuardada();
+  window.addEventListener("pageshow", evento => { if (evento.persisted) revisarSesionGuardada(); });
 </script>
 </body>
 </html>
