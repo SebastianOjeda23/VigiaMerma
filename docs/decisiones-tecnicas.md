@@ -49,3 +49,20 @@ Las decisiones iniciales se conservan como antecedente. Los ajustes posteriores 
 El equipo informó que el selector y la navegación reflejan la separación de perfiles, que el catálogo se conserva y que jefatura puede guardar asignaciones múltiples y Omnicanal con persistencia local. También informó que restableció la asignación original de Tomás Araya durante la revisión. Ese restablecimiento corresponde a la edición de la asignación del operario. Los resultados de la revisión informada se consignan en el [registro de pruebas](pruebas/fase-02-trabajadores.md).
 
 La integración real con FastAPI, Render y Supabase permanece pendiente. Las comprobaciones de sesión y permisos de la interfaz deberán complementarse con autorización en el backend. También quedan pendientes las verificaciones de accesibilidad con teclado físico y lector de pantalla.
+
+### Alta de personas por el administrador
+
+| Decisión | Contexto y justificación | Beneficio | Limitación |
+|---|---|---|---|
+| Agregar el alta dentro de Gestión de accesos, con la misma comprobación `puedeGestionarAccesos()`. | Esa vista ya es exclusiva del administrador. El permiso se vuelve a comprobar al abrir y al guardar el diálogo. | Reutiliza la estructura existente y evita que el equipo cree cuentas a mano en la base de datos. | La comprobación de la web no es una medida de seguridad: el backend debe validar el rol de administrador. |
+| Usar el `POST /usuarios` existente y documentarlo en `docs/crear-usuario-contrato.md`. | El endpoint figura en `/docs` de la API con los campos `username`, `nombre`, `email`, `rol` y `clave`. | La web se alinea con el contrato real sin crear endpoints nuevos. | No se probó contra la API real. Falta confirmar que rechace con 403 a quien no sea administrador. |
+| Usar contraseña temporal definida por el administrador. | El servicio de correo para enlaces de creación de clave requiere autorización previa. | Funciona sin tecnologías nuevas. | La clave viaja a la API (solo por HTTPS) y debe entregarse por un canal seguro. Cambio obligatorio en el primer ingreso pendiente. |
+
+### Modo oscuro
+
+| Decisión | Contexto y justificación | Beneficio | Limitación |
+|---|---|---|---|
+| Implementarlo con variables CSS y el atributo `data-tema` en `<html>`, sin dependencias nuevas. | El diseño ya usaba variables de color. Se añadieron `--superficie`, `--verde-txt` y otras para separar fondos y textos que antes compartían valores. | Cambios acotados y sin modificar la estructura de las páginas. | Los colores que quedaron fijos en el CSS deben pasar a variables si se agregan vistas nuevas. |
+| Conservar la barra superior y los degradados verdes en ambos temas. | `AGENTS.md` exige mantener la identidad visual de Tottus. | La marca se reconoce igual en los dos modos. | El contraste entre barra y fondo es menor que en un tema completamente oscuro. |
+| Guardar la preferencia en `localStorage` y usar la del sistema como valor inicial. | La preferencia no es un dato sensible y no requiere servidor. | Persiste entre el ingreso y el portal. | Es por navegador, no por cuenta. Si el almacén está bloqueado, la elección vale solo para la visita. |
+| Mantener el informe de Power BI sin modificar. | El `iframe` es contenido externo con su propio tema. | Evita alterar los reportes R1 a R4. | En modo oscuro el informe se ve claro dentro del portal. |

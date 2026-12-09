@@ -64,15 +64,27 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
     if (vista === "alertas") pintarAlertas();
     if (vista === "seguimiento") pintarSeguimiento();
   }
-  const llenarAreas = sel => { if (sel.options.length < 2) Object.entries(AREAS).forEach(([k, v]) => sel.add(new Option(v, k))); };
+  // Las áreas del filtro salen de los datos recibidos, así coinciden con lo que entrega la API.
+  function llenarAreas(sel, valores) {
+    const previo = sel.value, claves = [...new Set(valores.filter(Boolean))].sort((a, b) => area(a).localeCompare(area(b), "es"));
+    sel.replaceChildren(new Option("Todas las áreas", ""), ...claves.map(c => new Option(area(c), c)));
+    sel.value = claves.includes(previo) ? previo : "";
+  }
   const kpi = (id, n) => { $(id).textContent = n; };
 
   // ---- Productos en riesgo ----
   function pintarProductos() {
-    llenarAreas($("productos-area"));
+    llenarAreas($("productos-area"), productos.map(p => p.categoria));
     const q = $("productos-busca").value.trim().toLowerCase(), nv = $("productos-nivel").value, ar = $("productos-area").value;
     const vis = productos.filter(p => (!nv || p.nivel === nv) && (!ar || p.categoria === ar) &&
       (p.sku + " " + p.descripcion).toLowerCase().includes(q));
+    const orden = $("productos-orden").value; // "" = mayor riesgo primero (orden de la API)
+    if (orden) {
+      const t = f => f ? new Date(f).getTime() : NaN, sentido = orden === "vence-lejos" ? -1 : 1;
+      vis.sort((a, b) => { const x = t(a.fecha_vencimiento), y = t(b.fecha_vencimiento);
+        if (isNaN(x) || isNaN(y)) return isNaN(x) - isNaN(y); // sin fecha al final
+        return (x - y) * sentido; });
+    }
     ["alto", "medio", "bajo"].forEach(n => kpi("productos-" + n, productos.filter(p => p.nivel === n).length));
     $("productos-vacio").hidden = vis.length > 0;
     $("productos-filas").innerHTML = vis.map(p => '<tr><td class="nombre"><b>' + esc(p.descripcion) + '</b><small>SKU ' + esc(p.sku) + ' · ' + esc(area(p.categoria)) + '</small></td>' +
@@ -124,10 +136,10 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
 
   // ---- Gestión de alertas ----
   function pintarAlertas() {
-    llenarAreas($("alertas-area"));
+    llenarAreas($("alertas-area"), alertas.map(a => a.area || a.categoria));
     $("alertas-nueva").hidden = !puedeEnviar();
     const es = $("alertas-estado").value, ar = $("alertas-area").value, og = $("alertas-origen").value;
-    const vis = alertas.filter(a => (!es || a.estado === es) && (!ar || a.area === ar) && (!og || a.origen === og));
+    const vis = alertas.filter(a => (!es || a.estado === es) && (!ar || (a.area || a.categoria) === ar) && (!og || a.origen === og));
     $("alertas-vacio").hidden = vis.length > 0;
     $("alertas-lista").innerHTML = vis.map(a => '<li class="card item-alerta"><div class="cab"><div><b>' + esc(a.descripcion) + '</b>' +
       '<small>SKU ' + esc(a.sku) + ' · ' + esc(area(a.area)) + (a.lote ? ' · Lote ' + esc(a.lote) : '') + '</small></div>' +
@@ -139,10 +151,10 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
 
   // ---- Seguimiento ----
   function pintarSeguimiento() {
-    llenarAreas($("seguimiento-area"));
+    llenarAreas($("seguimiento-area"), alertas.map(a => a.area || a.categoria));
     const es = $("seguimiento-estado").value, ar = $("seguimiento-area").value;
     ["pendiente", "revisada", "atendida"].forEach(n => kpi("seguimiento-" + n, alertas.filter(a => a.estado === n).length));
-    const vis = alertas.filter(a => (!es || a.estado === es) && (!ar || a.area === ar));
+    const vis = alertas.filter(a => (!es || a.estado === es) && (!ar || (a.area || a.categoria) === ar));
     $("seguimiento-vacio").hidden = vis.length > 0;
     $("seguimiento-filas").innerHTML = vis.map(a => '<tr><td class="nombre"><b>' + esc(a.descripcion) + '</b><small>SKU ' + esc(a.sku) + ' · ' + esc(area(a.area)) + '</small></td>' +
       '<td><span class="badge ' + claseEstado[a.estado] + '">' + esc(etiqueta(ESTADO, a.estado)) + '</span></td>' +

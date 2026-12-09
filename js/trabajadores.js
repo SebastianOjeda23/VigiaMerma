@@ -7,7 +7,9 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada, api, no
     ["carnes", "Carnes"], ["pescados-mariscos", "Pescados y mariscos"],
     ["frutas-verduras", "Frutas y verduras"], ["congelados", "Congelados"]
   ]);
-  const trabajadores = new Map(usuariosDemo.filter(usuario => usuario.rol === "operativo")
+  // Un acceso revocado no inicia sesión en la app ni debe recibir alertas: no se lista (al restaurarlo vuelve con sus áreas).
+  const esTrabajadorActivo = usuario => usuario.rol === "operativo" && usuario.activo !== false;
+  const trabajadores = new Map(usuariosDemo.filter(esTrabajadorActivo)
     .map(usuario => [String(usuario.id), usuario]));
   const elemento = id => document.getElementById(id);
   const lista = elemento("trabajadores-lista");
@@ -241,7 +243,7 @@ function iniciarTrabajadores(usuariosDemo, tienePermiso, apiConfigurada, api, no
         listaAreas.forEach(area => areas.set(area.codigo, area.nombre));
         montarAreas();
         trabajadores.clear();
-        usuarios.map(normalizar).filter(u => u.rol === "operativo").forEach(u => trabajadores.set(String(u.id), u));
+        usuarios.map(normalizar).filter(esTrabajadorActivo).forEach(u => trabajadores.set(String(u.id), u));
       } catch {
         trabajadores.clear();
         avisar("trabajadores-aviso", "No se pudo cargar la lista de trabajadores desde el servidor.");
