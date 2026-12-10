@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ingresar · Tottus Los Carrera</title>
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="theme-color" content="#06703b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -52,6 +54,13 @@
   .ok { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--verde-cl); color: var(--verde-txt, var(--verde-osc)); font-size: .84rem; line-height: 1.5; }
   .sec { background: transparent; color: var(--verde-txt, var(--verde-osc)); border: 1px solid var(--verde); }
   .sec:hover { background: var(--verde-cl); }
+  .contacto { width: 100%; max-width: 380px; }
+  .contacto h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 600; }
+  .contacto > p { margin: 0 0 18px; color: var(--suave); font-size: .9rem; line-height: 1.55; }
+  .tarjeta { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie, #fff); }
+  .tarjeta b { display: block; font-size: .95rem; font-weight: 600; margin-bottom: 6px; }
+  .tarjeta a { display: block; padding: 3px 0; color: var(--verde-txt, var(--verde-osc)); font-size: .88rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+  .tarjeta a:hover { text-decoration: underline; }
   @media (max-width: 820px) {
     body { grid-template-columns: 1fr; }
     .lado { padding: 28px 24px 34px; } .tienda { margin-bottom: 18px; } .lado p { display: none; }
@@ -85,20 +94,24 @@
       </div>
       <p class="error" id="error" role="alert" hidden></p>
       <button class="entrar" id="entrar" type="submit">Ingresar</button>
-      <p class="ayuda">¿Problemas para ingresar? <button type="button" class="enlace" id="abrir-rec">Haz clic aquí</button></p>
+      <p class="ayuda">¿Tienes problemas con tu información o credenciales? <button type="button" class="enlace" id="abrir-contacto">Haz clic aquí</button></p>
     </form>
 
-    <form id="fr" novalidate hidden>
-      <h2>Recuperar acceso</h2>
-      <p>Escribe tu correo registrado y te enviaremos un enlace seguro para crear una contraseña nueva.</p>
-      <label for="rec-correo">Correo registrado</label>
-      <input id="rec-correo" type="email" autocomplete="email" required>
-      <p class="demo" id="rec-demo" hidden><b>Modo demostración.</b> No se envía ningún correo real.</p>
-      <p class="error" id="rec-error" role="alert" hidden></p>
-      <p class="ok" id="rec-ok" role="status" hidden>Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam. El enlace vence en pocos minutos.</p>
-      <button class="entrar" id="rec-enviar" type="submit">Enviar enlace</button>
-      <button class="entrar sec" id="rec-volver" type="button">Volver a ingresar</button>
-    </form>
+    <section class="contacto" id="fc" hidden aria-labelledby="fc-titulo">
+      <h2 id="fc-titulo">Contacto del equipo de desarrollo</h2>
+      <p>Si tienes problemas con tu información o tus credenciales de acceso, comunícate con el equipo de desarrollo.</p>
+      <div class="tarjeta">
+        <b>Oscar Acevedo</b>
+        <a href="tel:+56989435058">+56 9 8943 5058</a>
+        <a href="mailto:oscaracevedosanchez@gmail.com">oscaracevedosanchez@gmail.com</a>
+      </div>
+      <div class="tarjeta">
+        <b>Sebastian Ojeda</b>
+        <a href="tel:+56941195900">+56 9 4119 5900</a>
+        <a href="mailto:goshtpro23@gmail.com">goshtpro23@gmail.com</a>
+      </div>
+      <button class="entrar sec" id="contacto-volver" type="button">Volver a ingresar</button>
+    </section>
   </section>
 
 <script src="config.js"></script>
@@ -153,33 +166,13 @@
       location.replace("index.html");
     } catch (err) { fallo("No se pudo conectar con el servidor. Si es la primera vez en un rato, espera unos segundos y reintenta."); }
   });
-  // ---- Recuperación de acceso: POST /auth/recuperar { correo } (la respuesta es la misma exista o no el correo) ----
-  function verRecuperacion(ver) {
-    $("f").hidden = ver; $("fr").hidden = !ver;
-    $(ver ? "rec-correo" : "correo").focus();
+  // ---- Contacto del equipo de desarrollo (reemplaza la recuperación de contraseña) ----
+  function verContacto(ver) {
+    $("f").hidden = ver; $("fc").hidden = !ver;
+    $(ver ? "contacto-volver" : "correo").focus();
   }
-  $("rec-demo").hidden = !!API_URL;
-  $("abrir-rec").addEventListener("click", () => { $("rec-correo").value = $("correo").value.includes("@") ? $("correo").value.trim() : ""; verRecuperacion(true); });
-  $("rec-volver").addEventListener("click", () => { $("rec-error").hidden = $("rec-ok").hidden = true; $("rec-enviar").disabled = false; verRecuperacion(false); });
-  $("fr").addEventListener("submit", async e => {
-    e.preventDefault();
-    const correo = $("rec-correo").value.trim(), err = $("rec-error");
-    err.hidden = $("rec-ok").hidden = true;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { err.textContent = "Escribe un correo válido."; err.hidden = false; return; }
-    $("rec-enviar").disabled = true; $("rec-enviar").textContent = "Enviando…";
-    try {
-      if (API_URL) {
-        const r = await fetch(API_URL + "/auth/recuperar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo }) });
-        if (r.status === 429) throw new Error("limite");
-        if (!r.ok && r.status !== 202) throw new Error("fallo");
-      }
-      $("rec-ok").hidden = false; // mensaje genérico: no revela si el correo existe
-    } catch (x) {
-      err.textContent = x.message === "limite" ? "Demasiados intentos. Espera unos minutos y reintenta." : "No se pudo enviar la solicitud. Intenta de nuevo en un momento.";
-      err.hidden = false; $("rec-enviar").disabled = false;
-    }
-    $("rec-enviar").textContent = "Enviar enlace";
-  });
+  $("abrir-contacto").addEventListener("click", () => verContacto(true));
+  $("contacto-volver").addEventListener("click", () => verContacto(false));
   revisarSesionGuardada();
   window.addEventListener("pageshow", evento => { if (evento.persisted) revisarSesionGuardada(); });
 </script>
