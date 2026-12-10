@@ -63,7 +63,7 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
   }
   async function mostrar(vista) {
     $("productos-demo").hidden = $("alertas-demo").hidden = $("seguimiento-demo").hidden = apiConfigurada;
-    try { estadoVista(vista, "", false); await cargar(vista === "alertas"); if (vista === "seguimiento") await cargarHistorial(); }
+    try { estadoVista(vista, "", false); await cargar(vista === "alertas"); if (vista === "seguimiento" || vista === "alertas") await cargarHistorial(); }
     catch { estadoVista(vista, "No se pudo cargar la información. Intenta de nuevo más tarde.", true); return; }
     if (vista === "productos") pintarProductos();
     if (vista === "alertas") pintarAlertas();
@@ -140,11 +140,19 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
   $("alertas-nueva").addEventListener("click", () => abrirAlerta());
 
   // ---- Gestión de alertas ----
+  // Alertas muestra lo vigente (último cálculo) y, además, las revisadas y atendidas de cálculos anteriores,
+  // que la API no entrega por defecto. Las pendientes antiguas no se mezclan para no llenar la lista de ruido.
+  function listaAlertas() {
+    if (!apiConfigurada) return alertas;
+    const ids = new Set(alertas.map(a => a.alerta_id));
+    return alertas.concat(historial.filter(a => a.estado !== "pendiente" && !ids.has(a.alerta_id)));
+  }
   function pintarAlertas() {
-    llenarAreas($("alertas-area"), alertas.map(a => a.area || a.categoria));
+    const lista = listaAlertas();
+    llenarAreas($("alertas-area"), lista.map(a => a.area || a.categoria));
     $("alertas-nueva").hidden = !puedeEnviar();
     const es = $("alertas-estado").value, ar = $("alertas-area").value, og = $("alertas-origen").value;
-    const vis = alertas.filter(a => (!es || a.estado === es) && (!ar || (a.area || a.categoria) === ar) && (!og || a.origen === og));
+    const vis = lista.filter(a => (!es || a.estado === es) && (!ar || (a.area || a.categoria) === ar) && (!og || a.origen === og));
     $("alertas-vacio").hidden = vis.length > 0;
     $("alertas-lista").innerHTML = vis.map(a => '<li class="card item-alerta"><div class="cab"><div><b>' + esc(a.descripcion) + '</b>' +
       '<small>SKU ' + esc(a.sku) + ' · ' + esc(area(a.area)) + (a.lote ? ' · Lote ' + esc(a.lote) : '') + '</small></div>' +
