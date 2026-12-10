@@ -25,7 +25,7 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
   const iso = n => new Date(hoy + n * dia).toISOString().slice(0, 10);
   const P = (sku, descripcion, categoria, unidad_medida, stock, lotes, v, dhr, ur, ir, nivel) =>
     ({ sku, descripcion, categoria, unidad_medida, stock, lotes, fecha_vencimiento: iso(v), dhr, ur, ir, nivel });
-  let productos = [], alertas = [], cargado = false, filtrosListos = false;
+  let productos = [], alertas = [], historial = [], cargado = false, filtrosListos = false;
   const demoProductos = () => [
     P("100234", "Yogurt batido frutilla 1 kg", "lacteos", "un", 84, 2, 3, 1, 52, 0.82, "alto"),
     P("100871", "Salmón filete fresco", "pescados-mariscos", "kg", 36, 1, 2, 0, 28, 0.78, "alto"),
@@ -52,13 +52,18 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
     } else if (!cargado) { productos = demoProductos(); alertas = demoAlertas(); }
     cargado = true;
   }
+  // Seguimiento necesita el historial completo: sin este parámetro la API solo entrega las alertas
+  // del último cálculo (y las instrucciones sin atender), y las revisadas/atendidas antiguas desaparecen.
+  async function cargarHistorial() {
+    if (apiConfigurada) historial = (await api("/alertas?solo_ultimo_calculo=false")) || [];
+  }
   function estadoVista(vista, msg, error) {
     const n = $(vista + "-aviso"); n.textContent = msg || ""; n.hidden = !msg; n.className = "nota";
     $(vista + "-contenido").hidden = !!error;
   }
   async function mostrar(vista) {
     $("productos-demo").hidden = $("alertas-demo").hidden = $("seguimiento-demo").hidden = apiConfigurada;
-    try { estadoVista(vista, "", false); await cargar(); }
+    try { estadoVista(vista, "", false); await cargar(vista === "alertas"); if (vista === "seguimiento") await cargarHistorial(); }
     catch { estadoVista(vista, "No se pudo cargar la información. Intenta de nuevo más tarde.", true); return; }
     if (vista === "productos") pintarProductos();
     if (vista === "alertas") pintarAlertas();
@@ -151,10 +156,11 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
 
   // ---- Seguimiento ----
   function pintarSeguimiento() {
-    llenarAreas($("seguimiento-area"), alertas.map(a => a.area || a.categoria));
+    const lista = apiConfigurada ? historial : alertas; // en demostración las alertas ya incluyen todo
+    llenarAreas($("seguimiento-area"), lista.map(a => a.area || a.categoria));
     const es = $("seguimiento-estado").value, ar = $("seguimiento-area").value;
-    ["pendiente", "revisada", "atendida"].forEach(n => kpi("seguimiento-" + n, alertas.filter(a => a.estado === n).length));
-    const vis = alertas.filter(a => (!es || a.estado === es) && (!ar || (a.area || a.categoria) === ar));
+    ["pendiente", "revisada", "atendida"].forEach(n => kpi("seguimiento-" + n, lista.filter(a => a.estado === n).length));
+    const vis = lista.filter(a => (!es || a.estado === es) && (!ar || (a.area || a.categoria) === ar));
     $("seguimiento-vacio").hidden = vis.length > 0;
     $("seguimiento-filas").innerHTML = vis.map(a => '<tr><td class="nombre"><b>' + esc(a.descripcion) + '</b><small>SKU ' + esc(a.sku) + ' · ' + esc(area(a.area)) + '</small></td>' +
       '<td><span class="badge ' + claseEstado[a.estado] + '">' + esc(etiqueta(ESTADO, a.estado)) + '</span></td>' +
