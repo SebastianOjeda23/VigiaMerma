@@ -137,6 +137,7 @@
     }
     const motivoRedireccion = new URLSearchParams(location.search).get("motivo");
     if (motivo === "operario" || motivoRedireccion === "operario") fallo(SesionWeb.mensajeOperario);
+    else if (motivoRedireccion === "inactividad") fallo("Tu sesión se cerró por inactividad. Vuelve a ingresar.");
     else if (motivo === "invalida" || motivoRedireccion === "invalida") fallo("La sesión web no es válida. Vuelve a ingresar.");
   }
 

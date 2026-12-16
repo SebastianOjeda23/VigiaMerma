@@ -305,5 +305,5 @@ function iniciarImportarDatos(apiConfigurada, obtenerToken, puedeImportar, alExp
     if (!apiConfigurada || !puedeImportar()) return;
     cargarCierre(); cargarHistorial(true);
   }
-  return { mostrar, ocultar: detener };
+  return { mostrar, ocultar: detener, enCurso: () => enCurso };
 }

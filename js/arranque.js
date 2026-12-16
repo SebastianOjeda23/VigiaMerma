@@ -17,9 +17,15 @@ function iniciarPortal() {
     moduloImportar.ocultar();
     moduloTrabajadores.ocultar();
     moduloPreventiva.ocultar();
+    Inactividad.detener();
     location.replace(motivo ? "login.html?motivo=" + motivo : "login.html");
     return;
   }
+  // Sin actividad se cierra la sesión. Los reportes (iframe de Power BI) y una importación en curso no cuentan como inactividad.
+  Inactividad.iniciar(
+    () => vista === "reportes" || moduloImportar.enCurso(),
+    () => { SesionWeb.borrar(); location.replace("login.html?motivo=inactividad"); }
+  );
   pintarSesion();
   actualizarAltoBarra();
   ruta();

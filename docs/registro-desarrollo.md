@@ -49,3 +49,5 @@ Las evidencias están en los registros de [fase 1](pruebas/fase-01-navegacion.md
 - Corrección: un comentario en línea anulaba la asignación del texto del botón de revocar/restaurar.
 
 - Se quitó "Cargar desde Excel" de Gestión preventiva (tarjeta, ruta `#preventiva/cargar-excel`, `js/excel.js`, `js/carga-excel.js` y su aviso en Productos en riesgo). La carga de datos queda solo en "Importar datos" (administrador y jefatura).
+
+- Se eliminó `restablecer.html` (la pantalla de recuperación de contraseña ya no se enlaza: el login muestra el contacto del equipo de desarrollo) y se corrigió el aviso de "Nuevo usuario" que mencionaba «Recuperar contraseña». El contrato `docs/recuperacion-contrasena-contrato.md` queda como referencia de trabajo futuro.

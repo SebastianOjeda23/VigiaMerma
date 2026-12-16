@@ -82,7 +82,6 @@
     <div id="acc-panel" hidden>
       <h2 class="seccion" style="margin-top:0">Gestión de accesos del personal</h2>
       <div class="nota demo" id="nota-demo" hidden><b>Modo demostración.</b> Los usuarios son de ejemplo y los cambios no se guardan. Para usarlo de verdad, completa <code>API_URL</code> con la dirección de tu API en Render.</div>
-      <div class="nota">Al revocar un acceso se bloquea el ingreso a este portal y a la app. El acceso al reporte en Power BI es aparte: quita también a la persona del área de trabajo o del uso compartido del informe.</div>
       <div class="kpis">
         <div class="card kpi"><b id="k-tot">0</b><span>Personas registradas</span></div>
         <div class="card kpi"><b id="k-act">0</b><span>Con acceso activo</span></div>
@@ -210,7 +209,6 @@
             <div><b id="trabajadores-sin-areas">0</b><span>Sin áreas asignadas</span></div>
           </div>
         </div>
-        <p class="nota demo"><b>Modo demostración.</b> Los nombres y correos son ficticios. Las asignaciones se guardan solo en este navegador.</p>
         <p class="nota" id="trabajadores-aviso" role="alert" hidden></p>
         <p class="nota demo" id="trabajadores-confirmacion" role="status"></p>
         <div class="card">
@@ -321,7 +319,7 @@
     <label for="n-rol">Rol</label>
     <select id="n-rol"><option value="operativo">Operativo (app móvil)</option><option value="jefatura">Jefatura</option><option value="administrador">Administrador</option></select>
     <label for="n-clave">Contraseña temporal (mínimo 8 caracteres)</label><input id="n-clave" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-    <p class="nota" id="n-aviso" style="margin-top:14px">Entrega la contraseña por un canal seguro. La persona podrá cambiarla con «Recuperar contraseña».</p>
+    <p class="nota" id="n-aviso" style="margin-top:14px">Entrega la contraseña por un canal seguro.</p>
     <p class="nota" id="n-error" role="alert" hidden></p>
     <div class="fila-b"><button type="button" class="btn sec" id="n-cancel">Cancelar</button><button type="submit" class="btn" id="n-ok">Crear cuenta</button></div>
   </form>
@@ -363,6 +361,7 @@
 
 <script src="config.js"></script>
 <script src="js/sesion-web.js"></script>
+<script src="js/inactividad.js"></script>
 <script src="js/trabajadores.js"></script>
 <script src="js/gestion-preventiva.js"></script>
 <script src="js/importar-datos.js"></script>
