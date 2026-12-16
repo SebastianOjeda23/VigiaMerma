@@ -1,5 +1,7 @@
 const moduloPreventiva = iniciarGestionPreventiva(Boolean(API_URL), api, () => sesion?.rol, () => sesion?.nombre || "");
 const moduloTrabajadores = iniciarTrabajadores(DEMO, puedeVerPreventiva, Boolean(API_URL), api, normalizarUsuario);
+// Importar datos: solo llama a la API con el token de la sesión; salir() cierra la sesión si la API responde 401.
+const moduloImportar = iniciarImportarDatos(Boolean(API_URL), () => token, puedeImportarDatos, salir);
 
 // Revisar antes de mostrar cualquier vista, incluso al volver desde la caché de navegación.
 function iniciarPortal() {
@@ -11,6 +13,8 @@ function iniciarPortal() {
     vistas.forEach(v => { $("v-" + v).hidden = true; });
     $("btn-preventiva").hidden = true;
     $("btn-accesos").hidden = true;
+    $("btn-importar").hidden = true;
+    moduloImportar.ocultar();
     moduloTrabajadores.ocultar();
     moduloPreventiva.ocultar();
     location.replace(motivo ? "login.html?motivo=" + motivo : "login.html");

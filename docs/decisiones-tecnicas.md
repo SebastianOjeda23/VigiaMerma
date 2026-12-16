@@ -66,3 +66,26 @@ La integración real con FastAPI, Render y Supabase permanece pendiente. Las com
 | Conservar la barra superior y los degradados verdes en ambos temas. | `AGENTS.md` exige mantener la identidad visual de Tottus. | La marca se reconoce igual en los dos modos. | El contraste entre barra y fondo es menor que en un tema completamente oscuro. |
 | Guardar la preferencia en `localStorage` y usar la del sistema como valor inicial. | La preferencia no es un dato sensible y no requiere servidor. | Persiste entre el ingreso y el portal. | Es por navegador, no por cuenta. Si el almacén está bloqueado, la elección vale solo para la visita. |
 | Mantener el informe de Power BI sin modificar. | El `iframe` es contenido externo con su propio tema. | Evita alterar los reportes R1 a R4. | En modo oscuro el informe se ve claro dentro del portal. |
+
+### Carga de productos desde Excel
+
+| Decisión | Contexto y justificación | Beneficio | Limitación |
+|---|---|---|---|
+| Leer el `.xlsx` con un lector propio (`js/excel.js`) basado en `DecompressionStream` y `DOMParser`, sin SheetJS. | `AGENTS.md` prohíbe agregar dependencias sin autorización. Un `.xlsx` es un ZIP con XML y el navegador puede descomprimirlo. | Cero dependencias y archivos pequeños. | Solo lee la primera hoja y archivos `.xlsx` (no `.xls` ni protegidos con contraseña). Requiere un navegador reciente. |
+| Mostrar los datos solo en la sesión, sin enviarlos al servidor. | La API (`/docs`) no tiene endpoints de escritura de productos, stock ni merma, y las reglas prohíben inventarlos. | Funciona hoy y no presenta como guardado algo que no lo está; la página lo avisa. | Los datos se pierden al recargar. Guardarlos exige un endpoint nuevo en FastAPI (por ejemplo, carga validada con pandas y restringida al rol de jefatura; el backend debe comprobar el rol, porque ocultar la tarjeta en el portal no es una medida de seguridad). |
+| No calcular el nivel de riesgo: `nivel` es una columna obligatoria. | Los umbrales reales los define el cálculo de riesgo del backend y no están documentados. | Evita mostrar niveles inventados. | La persona que arma el Excel debe traer el nivel. |
+| Validar tipo, tamaño (2 MB), filas (2.000), SKU duplicados, áreas, rangos y fechas, y cargar solo las filas válidas informando las descartadas. | El archivo es una entrada no confiable. Todo texto se escapa con `esc()` antes de pintarse. | Se evitan datos corruptos y la inyección de HTML. | La validación del navegador no es una medida de seguridad: el backend deberá repetirla. |
+| Corregir `fecha()` para fechas de 10 caracteres. | `new Date("2026-12-16")` es medianoche UTC y en Chile (UTC−3) se mostraba el 15. | Las fechas de vencimiento se ven correctas, también las que entrega la API. | Ninguna conocida. |
+| Limitar la carga desde Excel al rol de jefatura (`puedeCargarExcel()` en `js/portal.js`). | La carga es una función de la jefatura; el administrador gestiona accesos y no debe cargar productos. | La tarjeta no aparece para otros roles y la ruta directa se redirige. | Es control de interfaz: cuando exista un endpoint de escritura, el backend debe exigir el rol de jefatura. |
+
+### Importar datos (página conectada a la API)
+
+| Decisión | Contexto y justificación | Beneficio | Limitación |
+|---|---|---|---|
+| El portal solo llama a la API y muestra la respuesta; no procesa el Excel. | Lo define el contrato (`docs/contrato-importaciones-api.md`): la API guarda el archivo, lanza el ETL y devuelve el resultado. | El portal no duplica reglas de validación del backend y no toca la base. | Todo el resultado depende de la API; sin ella la página no hace nada. |
+| Descargar la plantilla con `fetch` y el encabezado `Authorization`. | Un enlace simple no envía el token y la API respondería 401. | La descarga funciona con la sesión actual. | Usa un `blob` en memoria. |
+| Consulta por sondeo cada 3 s con `setTimeout` encadenado, sin superposición, y con tope de fallos y de tiempo. | El contrato pide 3 s. Los errores de red y los 5xx se siguen consultando; los 4xx se detienen. | Evita consultas simultáneas y bucles infinitos. | Hasta 20 fallos seguidos o 20 minutos; después se remite al historial. |
+| Al recibir 409 no se reintenta el envío: se muestra el mensaje y se sigue la importación en curso del historial. | El contrato advierte que reintentar en bucle puede cancelar la carga diaria. | Una sola solicitud de envío por intento. | Si el historial no lista la importación en curso, solo se ve el mensaje. |
+| Al entrar a la página se retoma la importación en curso que figure en el historial. | El contrato permite retomar con el `id` si la persona sale de la página. | Los datos no se pierden al cambiar de vista. | Retoma la primera en curso que liste el historial. |
+| Ocultar el botón y redirigir la ruta para roles distintos de jefatura y administrador. | Es control de interfaz. | Menos confusión para otros roles. | La seguridad real la aplica la API (403). |
+

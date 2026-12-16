@@ -26,6 +26,7 @@
     <button type="button" data-vista="accesos" id="btn-accesos" hidden>Gestión de accesos</button>
     <!-- La opción se habilita al comprobar el rol de la sesión. -->
     <button type="button" data-vista="preventiva" id="btn-preventiva" hidden>Gestión preventiva</button>
+    <button type="button" data-vista="importar" id="btn-importar" hidden>Importar datos</button>
   </nav>
   <div class="usuario">
     <button type="button" class="btn-tema" id="btn-tema" aria-pressed="false" aria-label="Modo oscuro" title="Cambiar entre modo claro y oscuro"><svg class="luna" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sol" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -105,6 +106,45 @@
     </div>
   </section>
   <!-- GESTIÓN PREVENTIVA: portada y vista provisional compartida por las cuatro secciones. -->
+  <!-- Importar datos: solo llama a la API (js/importar-datos.js); el portal no procesa el Excel. -->
+  <section id="v-importar" aria-labelledby="importar-titulo" hidden>
+    <div class="hero">
+      <h1 id="importar-titulo" tabindex="-1">Importar datos</h1>
+      <p>Sube un Excel con productos, stock y ventas. El sistema lo procesa y recalcula el índice de riesgo.</p>
+    </div>
+    <p class="nota" id="imp-demo" hidden><b>Esta página necesita la API conectada.</b> En modo demostración no se envía ningún archivo ni se simula una importación.</p>
+    <div id="imp-contenido">
+      <div class="card">
+        <h2 class="seccion">Último cierre cargado</h2>
+        <p id="imp-cierre" role="status">—</p>
+        <p>Se aceptan fechas de Stock y Ventas hasta ese día, inclusive.</p>
+      </div>
+      <div class="card">
+        <h2 class="seccion">Plantilla</h2>
+        <p>Descarga la plantilla oficial, complétala (hojas Productos, Stock y Ventas) y súbela aquí. El ejemplo está en la hoja Instrucciones.</p>
+        <button type="button" class="btn sec" id="imp-plantilla">Descargar plantilla</button>
+      </div>
+      <div class="card">
+        <h2 class="seccion">Subir archivo</h2>
+        <p>Archivo <code>.xlsx</code> de hasta 5 MB. Solo se procesa una importación a la vez.</p>
+        <label class="archivo">Archivo Excel<input type="file" id="imp-archivo" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+        <button type="button" class="btn" id="imp-importar" disabled>Importar</button>
+        <p class="nota" id="imp-mensaje" role="alert" hidden></p>
+      </div>
+      <div class="card" id="imp-avance" hidden>
+        <h2 class="seccion">Avance</h2>
+        <ol class="etapas" id="imp-etapas"></ol>
+        <p id="imp-estado" role="status"></p>
+        <p class="nota" id="imp-red" hidden>Sin respuesta del servidor. Se sigue intentando…</p>
+      </div>
+      <div id="imp-resultado" hidden></div>
+      <div class="card">
+        <h2 class="seccion">Historial</h2>
+        <p class="vacio" id="imp-historial-vacio" role="status">Todavía no hay importaciones.</p>
+        <div class="tabla-scroll" id="imp-historial-tabla" hidden><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Archivo</th><th>Estado</th><th>Filas</th><th>Alertas</th><th></th></tr></thead><tbody id="imp-historial-filas"></tbody></table></div>
+      </div>
+    </div>
+  </section>
   <section id="v-preventiva" hidden>
     <div id="preventiva-inicio">
       <div class="hero">
@@ -325,6 +365,7 @@
 <script src="js/sesion-web.js"></script>
 <script src="js/trabajadores.js"></script>
 <script src="js/gestion-preventiva.js"></script>
+<script src="js/importar-datos.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/portal.js"></script>
 <script src="js/accesos.js"></script>

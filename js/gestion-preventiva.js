@@ -17,7 +17,7 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
   const etiqueta = (mapa, k) => mapa[k] || k || "—";
   const area = c => AREAS[c] || c || "—";
   const num = (n, d = 0) => n == null ? "—" : Number(n).toLocaleString("es-CL", { maximumFractionDigits: d });
-  const fecha = f => { if (!f) return "—"; const d = new Date(f); return isNaN(d) ? esc(f) : d.toLocaleString("es-CL", { dateStyle: "short", timeStyle: f.length > 10 ? "short" : undefined }); };
+  const fecha = f => { if (!f) return "—"; const d = new Date(f.length === 10 ? f + "T00:00:00" : f); return isNaN(d) ? esc(f) : d.toLocaleString("es-CL", { dateStyle: "short", timeStyle: f.length > 10 ? "short" : undefined }); };
   const puedeEnviar = () => rolActual() === "jefatura";
 
   // ---- Datos de demostración (ficticios) ----
@@ -48,7 +48,8 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
     if (cargado && !forzar) return;
     if (apiConfigurada) {
       const [r, a] = await Promise.all([api("/riesgo"), api("/alertas")]);
-      productos = r.productos || []; alertas = a || [];
+      productos = r.productos || [];
+      alertas = a || [];
     } else if (!cargado) { productos = demoProductos(); alertas = demoAlertas(); }
     cargado = true;
   }
@@ -182,5 +183,5 @@ function iniciarGestionPreventiva(apiConfigurada, api, rolActual, nombreActual) 
   const repintar = { productos: pintarProductos, alertas: pintarAlertas, seguimiento: pintarSeguimiento };
   Object.entries(repintar).forEach(([v, f]) => document.querySelectorAll("#v-" + v + " [data-filtro]").forEach(el => el.addEventListener("input", () => cargado && f())));
 
-  return { mostrar, ocultar() { if (dlg.open) dlg.close(); } };
+  return { mostrar, ocultar() { if (dlg.open) dlg.close(); }, AREAS };
 }

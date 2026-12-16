@@ -1,7 +1,7 @@
 /* ---------- Navegación ---------- */
 // El enrutador ya desplaza cada vista al inicio. Evita que el historial restaure otra posición encima.
 history.scrollRestoration = "manual";
-const vistas = ["inicio", "reportes", "accesos", "preventiva"];
+const vistas = ["inicio", "reportes", "accesos", "preventiva", "importar"];
 // Las rutas de las tarjetas definen las únicas subsecciones provisionales disponibles.
 const vistasPreventivas = { trabajadores: "trabajadores", "productos-en-riesgo": "productos", alertas: "alertas", seguimiento: "seguimiento" };
 const seccionesPreventivas = new Map(
@@ -11,6 +11,11 @@ const seccionesPreventivas = new Map(
 
 // La comprobación se aplica al menú y a la ruta, incluso si se escribe el hash directamente.
 function puedeVerPreventiva() {
+  return SesionWeb.permiteRol(sesion?.rol);
+}
+
+// Importar datos: jefatura y administrador. La API vuelve a comprobar el rol en cada ruta.
+function puedeImportarDatos() {
   return SesionWeb.permiteRol(sesion?.rol);
 }
 
@@ -30,9 +35,14 @@ function ruta() {
     location.replace("#inicio");
     return;
   }
+  if (v === "importar" && !puedeImportarDatos()) {
+    location.replace("#inicio");
+    return;
+  }
   vista = vistas.includes(v) ? v : "inicio";
   if (vista !== "preventiva" || n !== "trabajadores") moduloTrabajadores.ocultar();
   if (vista !== "preventiva") moduloPreventiva.ocultar();
+  if (vista !== "importar") moduloImportar.ocultar();
   if (vista === "reportes") repActual = Math.max(0, Math.min(REPORTES.length - 1, (parseInt(n, 10) || 1) - 1));
   vistas.forEach(x => $("v-" + x).hidden = x !== vista);
   document.querySelectorAll(".nav [data-vista]").forEach(b =>
@@ -40,6 +50,7 @@ function ruta() {
   if (vista === "reportes") pintarReporte();
   if (vista === "accesos") pintarAccesos();
   if (vista === "preventiva") pintarPreventiva(n);
+  if (vista === "importar") { moduloImportar.mostrar(); $("importar-titulo").focus({ preventScroll: true }); }
   menu(false); window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-vista]").forEach(b => { if (b.id !== "btn-menu") b.addEventListener("click", () => ir(b.dataset.vista)); });
@@ -116,6 +127,7 @@ function pintarSesion() {
   // Mantener oculta la opción hasta conocer el rol de la sesión.
   $("btn-preventiva").hidden = !puedeVerPreventiva();
   $("btn-accesos").hidden = !puedeGestionarAccesos();
+  $("btn-importar").hidden = !puedeImportarDatos();
   if (sesion) $("chip").textContent = sesion.nombre + " · " + (ROLES[sesion.rol] || sesion.rol);
 }
 $("btn-sesion").addEventListener("click", salir);
